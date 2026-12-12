@@ -4,3 +4,4 @@ data/db.json
 data/uploads
 .env
 tools/
+data/*.bak

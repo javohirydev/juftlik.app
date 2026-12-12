@@ -4,6 +4,7 @@ import { ICheck, IHeart, ILock, IReset, IWheel, PosArt } from '../components/Ico
 import { Spinner, TopBar } from '../components/ui';
 import { useApp } from '../store';
 import { confirmDialog } from '../telegram';
+import { eventLabel } from '../i18n';
 
 type Tab = 'all' | 'done' | 'fav' | 'ev';
 const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
@@ -19,9 +20,14 @@ export function Positions() {
   const opened = list.filter(p => p.opened).length;
   const pct = list.length ? Math.round((opened / list.length) * 100) : 0;
   const filter = (p: PositionCard) => tab === 'done' ? p.done : tab === 'fav' ? p.fav : true;
+  const specials = list.filter(p => p.level === 'special');
   const groups = tab === 'ev'
-    ? [{ key: 'special', name: list.find(p => p.level === 'special')?.event || t('lvl_special'), items: list.filter(p => p.level === 'special') }]
-    : LEVELS.map(l => ({ key: l, name: t(`lvl_${l}` as any), items: list.filter(p => p.level === l) })).map(g => ({ ...g, all: g.items, items: g.items.filter(filter) })).filter(g => g.items.length);
+    // Maxsus kunlar: har bir tadbir (Yangi yil, 8-mart...) alohida guruh
+    ? [...new Set(specials.map(p => p.event || ''))].map(ev => {
+        const all = specials.filter(p => (p.event || '') === ev);
+        return { key: 'ev:' + ev, name: ev ? eventLabel(ev, me.lang) : t('lvl_special'), all, items: all };
+      })
+    : LEVELS.map(l => { const all = list.filter(p => p.level === l); return { key: l, name: t(`lvl_${l}` as any), all, items: all.filter(filter) }; }).filter(g => g.items.length);
 
   const reset = async () => { if (await confirmDialog(t('restartConfirm'))) { setMe(await api.resetPositions()); setList(await api.positions()); } };
   const openCard = (p: PositionCard) => p.opened ? go({ name: 'position', id: p.id }) : go({ name: 'scratch', id: p.id, num: p.num });
@@ -40,7 +46,7 @@ export function Positions() {
       </div>
       {groups.length === 0 && <div className="muted" style={{ textAlign: 'center', padding: 40 }}>{t('empty')}</div>}
       {groups.map(g => {
-        const src = list.filter(p => p.level === g.key);
+        const src = g.all;
         return (
           <div key={g.key} className="col" style={{ gap: 12 }}>
             <div className="row" style={{ justifyContent: 'center', gap: 8, height: 44, borderRadius: 14, border: '1px solid var(--line)', fontSize: 15, fontWeight: 700 }}>

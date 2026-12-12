@@ -133,7 +133,7 @@ export interface MeView {
   plan?: PlanId;
   streak: { current: number; best: number; total: number; week: boolean[]; todayIndex: number; together: number };
   stats: { opened: number; done: number; fav: number; read: number; totalPositions: number };
-  recent: { id: number; name: string; rot: number }[];
+  recent: { id: number; name: string; rot: number; image?: string }[];
   settings: UserSettings;
   devMode: boolean;
 }

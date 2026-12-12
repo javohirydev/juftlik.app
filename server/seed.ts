@@ -1,83 +1,15 @@
 // Namuna ma'lumotlar. Hamma matn intim bo'lmagan (non-explicit), munosabat va salomatlik yo'nalishida.
 // Admin paneldan tahrirlanadi.
-import type { Article, Effort, Lang, Level, Mood, Place, Position, PositionText, Section } from '../shared/types';
+import type { Article, Lang, Position, Section } from '../shared/types';
+import { POSITIONS } from './positions.data';
 
-type Tri = Record<Lang, string>;
-
-const STEPS: Record<Mood, Record<Lang, string[]>> = {
-  romantic: {
-    uz: ["Xonani iliq va sokin qiling, telefonlarni chetga qo'ying.", "Bir-biringizga qarab, shoshilmasdan yaqinlashing.", "Ritmni birga toping va bir-biringizdan qulayligini so'rang."],
-    ru: ['Сделайте комнату тёплой и тихой, отложите телефоны.', 'Повернитесь друг к другу и не спешите.', 'Найдите общий ритм и спрашивайте, удобно ли партнёру.'],
-    en: ['Make the room warm and quiet, put phones away.', 'Face each other and take your time.', 'Find a shared rhythm and check in on comfort.'],
-  },
-  playful: {
-    uz: ["Kayfiyatni hazil va tabassum bilan boshlang.", "Kim boshqarishini navbat bilan almashtiring.", "Nima yoqqanini ochiq ayting, kulishdan uyalmang."],
-    ru: ['Начните с шутки и улыбки.', 'По очереди меняйтесь, кто ведёт.', 'Открыто говорите, что нравится, и не стесняйтесь смеяться.'],
-    en: ['Start with a joke and a smile.', 'Take turns deciding who leads.', 'Say openly what you enjoy, and laugh freely.'],
-  },
-  rhythmic: {
-    uz: ["Qulay holatni toping, kerak bo'lsa yostiq qo'ying.", "Sekin boshlang va tempni birga oshiring.", "Charchasangiz to'xtab, nafasingizni rostlang."],
-    ru: ['Найдите удобное положение, при необходимости подложите подушку.', 'Начните медленно и вместе меняйте темп.', 'Устали — остановитесь и переведите дыхание.'],
-    en: ['Find a comfortable setup, add a pillow if needed.', 'Start slowly and change the pace together.', 'Pause to catch your breath whenever you need.'],
-  },
-  calm: {
-    uz: ["Yorug'likni pasaytiring, yoqimli musiqa qo'ying.", "Bir-biringizni quchoqlab, nafasni moslang.", "Gaplashing: bugun nimani his qildingiz?"],
-    ru: ['Приглушите свет, включите приятную музыку.', 'Обнимитесь и синхронизируйте дыхание.', 'Поговорите: что вы сегодня чувствовали?'],
-    en: ['Dim the lights and put on soft music.', 'Hold each other and match your breathing.', 'Talk: how did today feel for you?'],
-  },
-};
-
-const TIPS: Record<Effort, Tri> = {
-  low: { uz: "yostiq qo'shsangiz bel uchun qulayroq bo'ladi.", ru: 'подушка под спину сделает положение удобнее.', en: 'a pillow under the back makes it more comfortable.' },
-  medium: { uz: "oldindan bir-biringizga nima yoqishini so'rab oling.", ru: 'заранее спросите друг друга, что нравится.', en: 'ask each other beforehand what feels good.' },
-  high: { uz: "charchoq sezilsa, oddiyroq holatga o'ting. Asosiysi qulaylik.", ru: 'если устали, перейдите к более простому варианту. Главное — комфорт.', en: 'if it gets tiring, switch to something simpler. Comfort comes first.' },
-};
-
-interface P { level: Level; place: Place; mood: Mood; effort: Effort; rot: number; name: Tri; desc: Tri; event?: string }
-
-const POS: P[] = [
-  // Boshlang'ich (bepul)
-  { level: 'beginner', place: 'bedroom', mood: 'romantic', effort: 'low', rot: -20, name: { uz: 'Oy nuri', ru: 'Лунный свет', en: 'Moonlight' }, desc: { uz: "Ko'zma-ko'z, shoshilmasdan bo'ladigan yaqinlik. Bir-biringizni his qilish va suhbatlashish uchun eng qulay holat.", ru: 'Неспешная близость лицом к лицу. Самое удобное положение, чтобы чувствовать друг друга и разговаривать.', en: 'Slow, face-to-face closeness. The easiest way to feel each other and keep talking.' } },
-  { level: 'beginner', place: 'bedroom', mood: 'calm', effort: 'low', rot: 30, name: { uz: 'Yonma-yon', ru: 'Бок о бок', en: 'Side by side' }, desc: { uz: "Yonboshlab, biri ikkinchisini orqadan quchoqlagan holat. Charchagan kechalar uchun.", ru: 'Лёжа на боку, один обнимает другого со спины. Для уставших вечеров.', en: 'Lying on your sides, one holding the other from behind. For tired evenings.' } },
-  { level: 'beginner', place: 'quiet', mood: 'romantic', effort: 'low', rot: -45, name: { uz: 'Quchoq', ru: 'Объятие', en: 'Embrace' }, desc: { uz: "O'tirgan holda bir-biringizni mahkam quchoqlash. Ishonch va iliqlik hissi.", ru: 'Сидя, крепко обнимите друг друга. Чувство доверия и тепла.', en: 'Sitting and holding each other close. Pure trust and warmth.' } },
-  { level: 'beginner', place: 'bedroom', mood: 'calm', effort: 'low', rot: 70, name: { uz: 'Sokin tong', ru: 'Тихое утро', en: 'Quiet morning' }, desc: { uz: "Ertalabki dangasa yaqinlik: hech qayoqqa shoshilmaysiz.", ru: 'Ленивая утренняя близость: никуда не нужно спешить.', en: 'Lazy morning closeness with nowhere to rush.' } },
-  { level: 'beginner', place: 'bedroom', mood: 'calm', effort: 'low', rot: 10, name: { uz: 'Bulut', ru: 'Облако', en: 'Cloud' }, desc: { uz: "Ko'p yostiqlar bilan yumshoq va qulay holat. Belga yuk tushmaydi.", ru: 'Мягкое положение с большим количеством подушек. Без нагрузки на спину.', en: 'A soft setup with lots of pillows. Easy on the back.' } },
-  { level: 'beginner', place: 'quiet', mood: 'romantic', effort: 'low', rot: -70, name: { uz: 'Shabada', ru: 'Бриз', en: 'Breeze' }, desc: { uz: "Biringiz yetaklaydi, ikkinchingiz shunchaki dam oladi. Keyin almashasiz.", ru: 'Один ведёт, другой просто отдыхает. Потом меняетесь.', en: 'One leads while the other relaxes. Then you swap.' } },
-  { level: 'beginner', place: 'bedroom', mood: 'romantic', effort: 'low', rot: 50, name: { uz: "Ko'zgu", ru: 'Зеркало', en: 'Mirror' }, desc: { uz: "Bir-biringizga qarab o'tirasiz va harakatlarni ko'zgudek takrorlaysiz.", ru: 'Сидите лицом друг к другу и повторяете движения, как в зеркале.', en: 'Sit facing each other and mirror each other’s moves.' } },
-  { level: 'beginner', place: 'quiet', mood: 'calm', effort: 'low', rot: -5, name: { uz: 'Iliq kecha', ru: 'Тёплый вечер', en: 'Warm evening' }, desc: { uz: "Adyol ostida, sokin musiqa bilan. Suhbat va teginish.", ru: 'Под одеялом, с тихой музыкой. Разговор и прикосновения.', en: 'Under a blanket with soft music. Talking and touch.' } },
-  // O'rta (Premium)
-  { level: 'intermediate', place: 'bedroom', mood: 'rhythmic', effort: 'medium', rot: 95, name: { uz: "To'lqin", ru: 'Волна', en: 'Wave' }, desc: { uz: "Ritmli, to'lqinsimon harakatlar. Tempni birga boshqarasiz.", ru: 'Ритмичные, волнообразные движения. Темп задаёте вместе.', en: 'Rhythmic, wave-like movement. You set the pace together.' } },
-  { level: 'intermediate', place: 'quiet', mood: 'playful', effort: 'medium', rot: -110, name: { uz: 'Raqs', ru: 'Танец', en: 'Dance' }, desc: { uz: "Sekin raqsdan boshlanadigan o'yinqaroq kecha.", ru: 'Игривый вечер, который начинается с медленного танца.', en: 'A playful evening that starts with a slow dance.' } },
-  { level: 'intermediate', place: 'bedroom', mood: 'rhythmic', effort: 'medium', rot: -70, name: { uz: "Ko'prik", ru: 'Мост', en: 'Bridge' }, desc: { uz: "Biroz kuch talab qiladi. Oldindan cho'zilish mashqi foydali.", ru: 'Требует немного сил. Полезно заранее размяться.', en: 'Takes a little strength. A quick stretch beforehand helps.' } },
-  { level: 'intermediate', place: 'travel', mood: 'playful', effort: 'medium', rot: 140, name: { uz: 'Yulduz', ru: 'Звезда', en: 'Star' }, desc: { uz: "Mehmonxona yoki sayohat kechasi uchun yangilik.", ru: 'Что-то новое для вечера в отеле или в поездке.', en: 'Something new for a hotel or travel night.' } },
-  { level: 'intermediate', place: 'quiet', mood: 'calm', effort: 'medium', rot: 0, name: { uz: 'Lotus', ru: 'Лотос', en: 'Lotus' }, desc: { uz: "O'tirgan holda, nafasni moslab bo'ladigan chuqur yaqinlik.", ru: 'Глубокая близость сидя, с синхронным дыханием.', en: 'Deep, seated closeness with matched breathing.' } },
-  { level: 'intermediate', place: 'bath', mood: 'romantic', effort: 'medium', rot: 160, name: { uz: 'Kamalak', ru: 'Радуга', en: 'Rainbow' }, desc: { uz: "Iliq vanna va shamlar bilan romantik kecha.", ru: 'Романтический вечер с тёплой ванной и свечами.', en: 'A romantic night with a warm bath and candles.' } },
-  { level: 'intermediate', place: 'travel', mood: 'rhythmic', effort: 'medium', rot: -150, name: { uz: 'Shamol', ru: 'Ветер', en: 'Wind' }, desc: { uz: "Yangi joyda, yangi kayfiyatda. Tempni o'zgartirib turing.", ru: 'Новое место, новое настроение. Меняйте темп.', en: 'New place, new mood. Keep changing the pace.' } },
-  { level: 'intermediate', place: 'bath', mood: 'calm', effort: 'medium', rot: 120, name: { uz: 'Daryo', ru: 'Река', en: 'River' }, desc: { uz: "Dushdan keyin, iliq va bo'shashgan holatda.", ru: 'После душа, в тепле и расслаблении.', en: 'After a shower, warm and relaxed.' } },
-  // Tajribali (Premium)
-  { level: 'advanced', place: 'bedroom', mood: 'playful', effort: 'high', rot: 200, name: { uz: 'Sirli kecha', ru: 'Таинственная ночь', en: 'Mystery night' }, desc: { uz: "Ko'zni bog'lab, faqat teginish va ovoz bilan. Ishonch o'yini.", ru: 'С завязанными глазами, только прикосновения и голос. Игра доверия.', en: 'Blindfolded, only touch and voice. A game of trust.' } },
-  { level: 'advanced', place: 'bedroom', mood: 'rhythmic', effort: 'high', rot: -200, name: { uz: 'Olov', ru: 'Пламя', en: 'Flame' }, desc: { uz: "Energiya talab qiladi. Ikkovingiz ham dam olgan kunga saqlang.", ru: 'Требует энергии. Оставьте на день, когда оба отдохнули.', en: 'High energy. Save it for a day when you are both rested.' } },
-  { level: 'advanced', place: 'travel', mood: 'playful', effort: 'high', rot: 230, name: { uz: "Tog'", ru: 'Гора', en: 'Mountain' }, desc: { uz: "Kuch va muvozanat kerak. Xavfsizlikni unutmang.", ru: 'Нужны сила и равновесие. Помните о безопасности.', en: 'Needs strength and balance. Keep it safe.' } },
-  { level: 'advanced', place: 'bath', mood: 'rhythmic', effort: 'high', rot: -230, name: { uz: "Bo'ron", ru: 'Шторм', en: 'Storm' }, desc: { uz: "Tez temp va ehtiros. Sirpanmaydigan gilam qo'ying.", ru: 'Быстрый темп и страсть. Постелите нескользящий коврик.', en: 'Fast pace and passion. Use a non-slip mat.' } },
-  { level: 'advanced', place: 'quiet', mood: 'romantic', effort: 'high', rot: 260, name: { uz: 'Orbita', ru: 'Орбита', en: 'Orbit' }, desc: { uz: "Bir-biringiz atrofida aylanib, holatni almashtirib turasiz.", ru: 'Вы плавно меняете положение, вращаясь друг вокруг друга.', en: 'You keep changing places, circling around each other.' } },
-  { level: 'advanced', place: 'bedroom', mood: 'playful', effort: 'high', rot: -260, name: { uz: 'Kompas', ru: 'Компас', en: 'Compass' }, desc: { uz: "Har gal yo'nalishni sherigingiz tanlaydi.", ru: 'Каждый раз направление выбирает партнёр.', en: 'Each time, your partner picks the direction.' } },
-  // Maxsus tadbir
-  { level: 'special', place: 'quiet', mood: 'romantic', effort: 'medium', rot: 15, event: '14-fevral', name: { uz: 'Valentin', ru: 'Валентин', en: 'Valentine' }, desc: { uz: "Sevishganlar kuni uchun: kechki ovqat, xat va sokin kecha.", ru: 'Ко Дню влюблённых: ужин, письмо и тихий вечер.', en: 'For Valentine’s Day: dinner, a letter and a quiet night.' } },
-  { level: 'special', place: 'travel', mood: 'romantic', effort: 'medium', rot: -15, event: '14-fevral', name: { uz: 'Yubiley', ru: 'Юбилей', en: 'Anniversary' }, desc: { uz: "To'y yilligingiz uchun: birinchi uchrashuvni eslang.", ru: 'К годовщине свадьбы: вспомните первое свидание.', en: 'For your anniversary: relive your first date.' } },
-];
+// ---------- Pozalar: 50 ta rasmli karta (server/positions.data.ts) ----------
+// Versiya oshsa, mavjud bazadagi eski namuna pozalar bir marta almashtiriladi (db.ts, migrate).
+export const POSITIONS_VERSION = 2;
 
 export function seedPositions(): Position[] {
   const now = new Date().toISOString();
-  return POS.map((p, i) => {
-    const tr = {} as Record<Lang, PositionText>;
-    (['uz', 'ru', 'en'] as Lang[]).forEach(l => {
-      tr[l] = { name: p.name[l], desc: p.desc[l], steps: STEPS[p.mood][l], tip: TIPS[p.effort][l] };
-    });
-    return {
-      id: i + 1, num: i + 1, level: p.level, place: p.place, mood: p.mood, effort: p.effort,
-      premium: p.level !== 'beginner', active: true, rot: p.rot, event: p.event, tr, createdAt: now,
-    };
-  });
+  return POSITIONS.map((p, i) => ({ ...structuredClone(p), id: i + 1, createdAt: now }));
 }
 
 interface A { section: Section; author: string; role: string; minutes: number; color: string; tr: Record<Lang, { title: string; sub: string; intro: string; sections: [string, string][] }> }

@@ -17,12 +17,18 @@ server.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosni
 server.get('/api/health', (_req, res) => res.json({ ok: true, devMode: config.devMode, bot: !!config.botToken }));
 server.use('/api/admin', admin);
 server.use('/api', appRoutes);
-server.use('/uploads', express.static(path.resolve(config.uploadsDir), { maxAge: '7d' }));
+// SVG fayllar to'g'ridan-to'g'ri ochilsa ham ichidagi skript ishlamasin
+const staticOpts = (maxAge: string | number): Parameters<typeof express.static>[1] => ({
+  maxAge,
+  setHeaders: (res, file) => { if (file.endsWith('.svg')) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'"); },
+});
+server.use('/uploads', express.static(path.resolve(config.uploadsDir), staticOpts('7d')));
 
 // Prod: tayyor frontendni shu serverdan berish (npm run build dan keyin)
 const dist = path.resolve('dist');
 if (fs.existsSync(dist)) {
-  server.use(express.static(dist));
+  server.use('/positions', express.static(path.join(dist, 'positions'), staticOpts('1d')));
+  server.use(express.static(dist, staticOpts(0)));
   server.get('/admin', (_req, res) => res.sendFile(path.join(dist, 'admin.html')));
   server.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }

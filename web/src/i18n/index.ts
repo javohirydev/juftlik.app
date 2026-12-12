@@ -221,3 +221,11 @@ export function makeT(lang: Lang) {
 }
 export type T = ReturnType<typeof makeT>;
 export const LANG_NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English' };
+
+// Maxsus kun nomlari: pozadagi `event` maydoni o'zbekcha saqlanadi, boshqa tillarda shu yerdan olinadi.
+const EVENTS: Record<string, Partial<Record<Lang, string>>> = {
+  'yangi yil': { ru: 'Новый год', en: 'New Year' },
+  '8-mart': { ru: '8 Марта', en: 'March 8' },
+  '14-fevral': { ru: '14 февраля', en: 'February 14' },
+};
+export function eventLabel(ev: string, lang: Lang) { return EVENTS[ev.trim().toLowerCase()]?.[lang] || ev; }

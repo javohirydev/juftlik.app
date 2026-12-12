@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Article, Broadcast, Payment, Position, User, Video } from '../shared/types';
 import { config } from './config';
-import { seedArticles, seedPositions, seedVideos } from './seed';
+import { POSITIONS_VERSION, seedArticles, seedPositions, seedVideos } from './seed';
 
 export interface Data {
   users: User[];
@@ -14,6 +14,7 @@ export interface Data {
   payments: Payment[];
   broadcasts: Broadcast[];
   seq: { position: number; article: number; payment: number; broadcast: number; video: number };
+  meta?: { positionsV?: number };
 }
 
 const file = path.resolve(config.dataFile);
@@ -31,6 +32,7 @@ function fresh(): Data {
     payments: [],
     broadcasts: [],
     seq: { position: positions.length, article: articles.length, payment: 0, broadcast: 0, video: videos.length },
+    meta: { positionsV: POSITIONS_VERSION },
   };
 }
 
@@ -48,10 +50,39 @@ export function loadDb() {
 
 // Eski bazaga yangi maydonlarni qo'shish
 function migrate() {
+  data.meta ??= {};
   if (!data.videos) { data.videos = seedVideos(); data.seq.video = data.videos.length; save(); console.log(`[db] ${data.videos.length} ta namuna video qo'shildi`); }
   for (const u of data.users) {
     u.likedVideos ??= []; u.savedVideos ??= []; u.quiz ??= {};
   }
+  if ((data.meta.positionsV ?? 1) < POSITIONS_VERSION) replaceSamplePositions();
+}
+
+// v1 -> v2: dastlabki 24 ta namuna poza (id 1..24, rasmsiz) o'rniga 50 ta rasmli karta.
+// Admin o'zi qo'shgan pozalar (id > 24) saqlanadi. Eski kartalar yo'qolgani uchun foydalanuvchilarning
+// ochilgan/bajarilgan/sevimli/oxirgi ro'yxatidan ular olib tashlanadi (XP saqlanadi).
+// Oldin bazaning nusxasi olinadi: <fayl>.v1.bak
+function replaceSamplePositions() {
+  const OLD_SAMPLE_MAX_ID = 24;
+  if (fs.existsSync(file)) fs.copyFileSync(file, file + '.v1.bak');
+  const kept = data.positions.filter(p => p.id > OLD_SAMPLE_MAX_ID);
+  const keptIds = new Set(kept.map(p => p.id));
+  const next = seedPositions();
+  const start = kept.length ? Math.max(data.seq.position, ...kept.map(p => p.id)) : 0;
+  next.forEach((p, i) => { p.id = start + i + 1; });
+  kept.sort((a, b) => a.num - b.num).forEach((p, i) => { p.num = next.length + i + 1; });
+  data.positions = [...next, ...kept];
+  data.seq.position = Math.max(start + next.length, ...kept.map(p => p.id));
+  let touched = 0;
+  for (const u of data.users) {
+    const before = u.opened.length + u.done.length + u.fav.length + u.recent.length;
+    const keep = (ids: number[]) => ids.filter(id => keptIds.has(id));
+    u.opened = keep(u.opened); u.done = keep(u.done); u.fav = keep(u.fav); u.recent = keep(u.recent);
+    if (u.opened.length + u.done.length + u.fav.length + u.recent.length !== before) touched++;
+  }
+  data.meta = { ...data.meta, positionsV: POSITIONS_VERSION };
+  writeNow();
+  console.log(`[db] pozalar yangilandi: ${next.length} ta karta, ${kept.length} ta admin pozasi saqlandi, ${touched} ta foydalanuvchi progressi tozalandi (nusxa: ${path.basename(file)}.v1.bak)`);
 }
 
 let timer: NodeJS.Timeout | null = null;

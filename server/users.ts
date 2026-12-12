@@ -110,7 +110,7 @@ export function meView(u: User): MeView {
     premium, premiumUntil: u.premiumUntil || p?.premiumUntil, plan: u.plan,
     streak: streakOf(u),
     stats: { opened: u.opened.length, done: u.done.length, fav: u.fav.length, read: u.readArticles.length, totalPositions: activePositions.length },
-    recent: u.recent.slice(0, 4).filter(id => db.position(id)).map(id => ({ id, name: posName(id, u.lang), rot: db.position(id)!.rot })),
+    recent: u.recent.slice(0, 4).filter(id => db.position(id)).map(id => ({ id, name: posName(id, u.lang), rot: db.position(id)!.rot, image: db.position(id)!.image })),
     settings: u.settings, devMode: config.devMode,
   };
 }

@@ -129,7 +129,7 @@ export function Home() {
         <div className="grid2">
           {me.recent.slice(0, 3).map(r => (
             <button key={r.id} onClick={() => go({ name: 'position', id: r.id })} style={{ height: 84, borderRadius: 18, background: '#3A2030', padding: 14, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', border: 0, textAlign: 'left' }}>
-              <div className="privBlur" style={{ position: 'absolute', right: -14, top: -4 }}><PosArt rot={r.rot} size={90} /></div>
+              <div className="privBlur" style={{ position: 'absolute', right: r.image ? -6 : -14, top: r.image ? 2 : -4 }}><PosArt rot={r.rot} size={r.image ? 84 : 90} image={r.image} /></div>
               <span className="privBlur" style={{ position: 'relative', fontWeight: 700, fontSize: 14 }}>{r.name}</span>
             </button>
           ))}

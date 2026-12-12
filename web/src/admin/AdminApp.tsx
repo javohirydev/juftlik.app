@@ -40,7 +40,7 @@ function Login({ onOk }: { onOk(): void }) {
     catch { setErr("Parol noto'g'ri"); }
   };
   return <div className="login"><form className="box" onSubmit={go}>
-    <div className="h" style={{ fontSize: 20, fontWeight: 700 }}>Yaqin <span style={{ color: '#C2412B', fontSize: 13 }}>admin</span></div>
+    <div className="h" style={{ fontSize: 20, fontWeight: 700 }}>Juftlik.app <span style={{ color: '#C2412B', fontSize: 13 }}>admin</span></div>
     <label className="field"><span>Parol</span><input className="in" type="password" value={p} onChange={e => setP(e.target.value)} autoFocus /></label>
     {err && <div style={{ color: '#B42318' }}>{err}</div>}
     <button className="btn primary" style={{ justifyContent: 'center' }}>Kirish</button>
@@ -384,7 +384,7 @@ export function AdminApp() {
   const NAV: [Page, string][] = [['dash', 'Boshqaruv paneli'], ['pos', 'Pozalar'], ['vid', 'Qisqa videolar'], ['art', 'Maqolalar'], ['users', 'Foydalanuvchilar va xabar'], ['pay', "To'lovlar"]];
   return <div className="layout">
     <aside className="side">
-      <div className="logo">Yaqin<span>admin</span></div>
+      <div className="logo">Juftlik.app<span>admin</span></div>
       {NAV.map(([k, l]) => <button key={k} className={page === k ? 'on' : ''} onClick={() => setPage(k)}>{l}</button>)}
       <div className="foot">Raqamlar haqiqiy bazadan.<br /><a href="/" style={{ color: '#FF7A59' }}>Mini App'ni ochish</a><br />
         <button style={{ padding: 0, marginTop: 8, color: '#8A7F96' }} onClick={() => { sessionStorage.removeItem('yaqin.admin'); location.reload(); }}>Chiqish</button></div>

@@ -117,7 +117,7 @@ export function Videos({ startId }: { startId?: number }) {
           <div className="vMeta">
             <div className="row" style={{ gap: 8 }}>
               <span className="vAvatar"><Flame size={16} inner="#FF7A59" /></span>
-              <div style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.15 }}>Yaqin<br />Uchqun</div>
+              <div style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.15 }}>Juftlik<br />Uchqun</div>
             </div>
             {v.ep && <span className="pill" style={{ background: 'var(--gold)', color: 'var(--ink)', fontSize: 12, padding: '6px 12px' }}>{v.ep}</span>}
           </div>

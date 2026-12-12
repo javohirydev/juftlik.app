@@ -9,9 +9,9 @@ import { grantPremium } from './users';
 let bot: Bot | null = null;
 
 const PLAN_TITLE: Record<Lang, Record<PlanId, string>> = {
-  uz: { year: 'Yaqin Premium: 1 yil', month: 'Yaqin Premium: 1 oy', day: 'Yaqin Premium: 1 kun' },
-  ru: { year: 'Yaqin Premium: 1 год', month: 'Yaqin Premium: 1 месяц', day: 'Yaqin Premium: 1 день' },
-  en: { year: 'Yaqin Premium: 1 year', month: 'Yaqin Premium: 1 month', day: 'Yaqin Premium: 1 day' },
+  uz: { year: 'Juftlik Premium: 1 yil', month: 'Juftlik Premium: 1 oy', day: 'Juftlik Premium: 1 kun' },
+  ru: { year: 'Juftlik Premium: 1 год', month: 'Juftlik Premium: 1 месяц', day: 'Juftlik Premium: 1 день' },
+  en: { year: 'Juftlik Premium: 1 year', month: 'Juftlik Premium: 1 month', day: 'Juftlik Premium: 1 day' },
 };
 const PLAN_DESC: Record<Lang, string> = {
   uz: "Barcha pozalar, to'liq ta'lim bo'limi va g'ildirakning barcha kayfiyatlari. Ikkovingiz uchun.",
@@ -19,9 +19,9 @@ const PLAN_DESC: Record<Lang, string> = {
   en: 'All positions, the full education section and every wheel mood. For both of you.',
 };
 const START_TEXT: Record<Lang, string> = {
-  uz: "Salom! Yaqin: er-xotinlar uchun yaqinlik o'yinlari va sog'lom munosabatlar haqida bilimlar. Ilovani ochish uchun tugmani bosing.",
-  ru: 'Привет! Yaqin: игры для близости и знания о здоровых отношениях для супругов. Нажмите кнопку, чтобы открыть приложение.',
-  en: 'Hi! Yaqin: closeness games and healthy-relationship tips for married couples. Tap the button to open the app.',
+  uz: "Salom! Juftlik.app: er-xotinlar uchun yaqinlik o'yinlari va sog'lom munosabatlar haqida bilimlar. Ilovani ochish uchun tugmani bosing.",
+  ru: 'Привет! Juftlik.app: игры для близости и знания о здоровых отношениях для супругов. Нажмите кнопку, чтобы открыть приложение.',
+  en: 'Hi! Juftlik.app: closeness games and healthy-relationship tips for married couples. Tap the button to open the app.',
 };
 const OPEN_BTN: Record<Lang, string> = { uz: 'Ilovani ochish', ru: 'Открыть приложение', en: 'Open the app' };
 
@@ -66,7 +66,7 @@ export async function startBot() {
 
   // Bot menyusidagi tugma Mini App'ni ochadi (faqat HTTPS manzilda)
   if (config.webAppUrl.startsWith('https://')) {
-    await bot.api.setChatMenuButton({ menu_button: { type: 'web_app', text: 'Yaqin', web_app: { url: config.webAppUrl } } }).catch(e => console.warn('[bot] menu button:', e.message));
+    await bot.api.setChatMenuButton({ menu_button: { type: 'web_app', text: 'Juftlik', web_app: { url: config.webAppUrl } } }).catch(e => console.warn('[bot] menu button:', e.message));
   }
   bot.start({ onStart: me => console.log(`[bot] @${me.username} ishga tushdi (long polling)`) });
 }
@@ -84,7 +84,7 @@ export async function refundStars(userId: number, chargeId: string) {
 
 export async function broadcastMessage(userId: number, text: string) {
   if (!bot) throw new Error('bot not running');
-  const kb = config.webAppUrl.startsWith('https://') ? { reply_markup: new InlineKeyboard().webApp('Yaqin', config.webAppUrl) } : {};
+  const kb = config.webAppUrl.startsWith('https://') ? { reply_markup: new InlineKeyboard().webApp('Juftlik', config.webAppUrl) } : {};
   await bot.api.sendMessage(userId, text, kb);
 }
 

@@ -37,7 +37,7 @@ export function Paywall() {
     return (
       <div className="screen noNav" style={{ alignItems: 'center', textAlign: 'center', paddingTop: 80 }}>
         <Mascot size={110} />
-        <div className="h" style={{ fontSize: 24, fontWeight: 700 }}>Yaqin Premium</div>
+        <div className="h" style={{ fontSize: 24, fontWeight: 700 }}>Juftlik Premium</div>
         <div className="muted">{t('premiumActive', { date: me.premiumUntil ? new Date(me.premiumUntil).toLocaleDateString(lang) : '' })}</div>
         <button className="btn light" onClick={back}>{t('back')}</button>
       </div>
@@ -52,7 +52,7 @@ export function Paywall() {
       </div>
       <div className="col" style={{ alignItems: 'center', gap: 8, textAlign: 'center' }}>
         <Mascot size={86} />
-        <div className="h" style={{ fontSize: 26, fontWeight: 700 }}>Yaqin <span style={{ color: 'var(--gold)' }}>Premium</span></div>
+        <div className="h" style={{ fontSize: 26, fontWeight: 700 }}>Juftlik <span style={{ color: 'var(--gold)' }}>Premium</span></div>
         <div className="muted">{t('oneSub')}</div>
       </div>
       <div className="col" style={{ gap: 10 }}>

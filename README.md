@@ -1,6 +1,6 @@
-# Yaqin: er-xotinlar uchun Telegram Mini App
+# Juftlik.app: er-xotinlar uchun Telegram Mini App
 
-Brend nomi va maskot (Yaqin, Uchqun) vaqtinchalik. Narxlar `[NARX]`: hozircha test uchun 1 Star.
+Brend nomi va maskot (Uchqun) vaqtinchalik. Narxlar `[NARX]`: hozircha test uchun 1 Star.
 
 | Qism | Texnologiya |
 | --- | --- |

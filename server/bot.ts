@@ -1,6 +1,7 @@
 // Telegram bot (grammY): /start tugmasi, Stars to'lovlari va xabar yuborish.
 // BOT_TOKEN bo'lmasa bot ishga tushmaydi (DEV rejim).
-import { Bot, InlineKeyboard } from 'grammy';
+import path from 'node:path';
+import { Bot, InputFile, InlineKeyboard } from 'grammy';
 import type { Lang, PlanId } from '../shared/types';
 import { config } from './config';
 import { db, save } from './db';
@@ -18,12 +19,12 @@ const PLAN_DESC: Record<Lang, string> = {
   ru: 'Все позиции, полный раздел обучения и все настроения колеса. Для вас двоих.',
   en: 'All positions, the full education section and every wheel mood. For both of you.',
 };
-const START_TEXT: Record<Lang, string> = {
-  uz: "Salom! Juftlik.app: er-xotinlar uchun yaqinlik o'yinlari va sog'lom munosabatlar haqida bilimlar. Ilovani ochish uchun tugmani bosing.",
-  ru: 'Привет! Juftlik.app: игры для близости и знания о здоровых отношениях для супругов. Нажмите кнопку, чтобы открыть приложение.',
-  en: 'Hi! Juftlik.app: closeness games and healthy-relationship tips for married couples. Tap the button to open the app.',
-};
-const OPEN_BTN: Record<Lang, string> = { uz: 'Ilovani ochish', ru: 'Открыть приложение', en: 'Open the app' };
+// /start: logotip rasmi + xush kelibsiz matni (hamma uchun o'zbekcha)
+const START_TEXT = "Juftlik ilovasiga xush kelibsiz!\n\nBu yerdagi bilimlar orqali juftingiz bilan yanada baxtli bo'lishingizga ishonamiz.";
+const START_BTN = 'Ilovani ochish';
+const WELCOME_IMG = path.resolve('server/assets/welcome.png');
+let welcomeFileId: string | undefined; // birinchi yuborishdan keyin Telegram file_id qayta ishlatiladi
+
 
 export async function startBot() {
   if (!config.botToken) {
@@ -33,15 +34,20 @@ export async function startBot() {
   bot = new Bot(config.botToken);
 
   bot.command('start', async ctx => {
-    const lc = (ctx.from?.language_code || 'uz').slice(0, 2) as Lang;
-    const lang: Lang = (['uz', 'ru', 'en'] as Lang[]).includes(lc) ? lc : 'uz';
     const param = ctx.match ? `?startapp=${encodeURIComponent(ctx.match)}` : '';
-    const isHttps = config.webAppUrl.startsWith('https://');
-    if (!isHttps) {
-      await ctx.reply(START_TEXT[lang] + '\n\n(WEBAPP_URL https:// bilan boshlanishi kerak: tunnel manzilini .env ga yozing.)');
+    if (!config.webAppUrl.startsWith('https://')) {
+      await ctx.reply(START_TEXT + '\n\n(WEBAPP_URL https:// bilan boshlanishi kerak: tunnel manzilini .env ga yozing.)');
       return;
     }
-    await ctx.reply(START_TEXT[lang], { reply_markup: new InlineKeyboard().webApp(OPEN_BTN[lang], config.webAppUrl + '/' + param) });
+    const reply_markup = new InlineKeyboard().webApp(START_BTN, config.webAppUrl + '/' + param);
+    try {
+      const msg = await ctx.replyWithPhoto(welcomeFileId ?? new InputFile(WELCOME_IMG), { caption: START_TEXT, reply_markup });
+      welcomeFileId ??= msg.photo.at(-1)?.file_id;
+    } catch (e) {
+      console.warn('[bot] welcome rasm yuborilmadi:', (e as Error).message);
+      welcomeFileId = undefined;
+      await ctx.reply(START_TEXT, { reply_markup });
+    }
   });
 
   // Stars: pre_checkout_query ga 10 soniya ichida javob berish shart

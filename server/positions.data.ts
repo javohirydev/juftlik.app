@@ -3,7 +3,7 @@
 // Manba: loyiha fayllari, position-cards/positions.json. Bu faylni qo'lda emas, admin orqali o'zgartiring.
 import type { Position } from '../shared/types';
 
-export type PositionSeed = Omit<Position, 'id' | 'createdAt'>;
+export type PositionSeed = Omit<Position, 'id' | 'kind' | 'createdAt'>;
 
 export const POSITIONS: PositionSeed[] = [
  {

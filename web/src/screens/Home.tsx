@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { DailyView, VideoView } from '../../../shared/types';
+import type { DailyView, PositionCard, VideoView } from '../../../shared/types';
 import { Flame, IBell, IBook, ILock, IPlay, PosArt } from '../components/Icons';
-import { useApp } from '../store';
+import { durationLabel } from '../i18n';
+import { cardRoute, useApp } from '../store';
 
 export function WeekDots({ week, todayIndex, labels, size = 36 }: { week: boolean[]; todayIndex: number; labels: string[]; size?: number }) {
   return (
@@ -53,6 +54,23 @@ function DailyCard() {
         </div>
       )}
     </div>
+  );
+}
+
+function DailyTutorialCard() {
+  const { api, t, go, me } = useApp();
+  const [c, setC] = useState<PositionCard | null>(null);
+  useEffect(() => { api.dailyTutorial().then(setC).catch(() => {}); }, [api, me.lang]);
+  if (!c) return null;
+  return (
+    <button onClick={() => go(cardRoute(c))} className="row" style={{ gap: 14, borderRadius: 20, background: '#3A2030', overflow: 'hidden', minHeight: 112, border: 0, padding: 0, textAlign: 'left' }}>
+      <span className="privBlur" style={{ flex: 'none', width: 124, height: 112 }}>{c.image && <img src={c.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}</span>
+      <span className="col" style={{ flex: 1, gap: 5, padding: '14px 14px 14px 0' }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold)' }}>{t(c.kind === 'hug' ? 'todayHug' : 'todayKiss')}</span>
+        <span className="privBlur" style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>{c.name}</span>
+        <span style={{ fontSize: 13, color: c.done ? 'var(--mint)' : 'var(--muted2)' }}>{c.done ? t('tried') : t('todayTry', { d: durationLabel(c.duration ?? 0, t) })}</span>
+      </span>
+    </button>
   );
 }
 
@@ -114,13 +132,15 @@ export function Home() {
         </button>
       )}
 
+      <DailyTutorialCard />
+
       <div style={{ borderRadius: 24, overflow: 'hidden', background: 'var(--plum)', position: 'relative', height: 280, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 18 }}>
         <div style={{ position: 'absolute', inset: 0, background: 'repeating-radial-gradient(circle at 78% 30%, #3A2B52 0 10px, #2B1F3D 10px 22px)' }} />
         <div style={{ position: 'absolute', right: -10, top: -6 }}><PosArt rot={-20} size={190} /></div>
         <div className="col" style={{ position: 'relative', gap: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold)' }}>{t('openedOf', { a: me.stats.opened, b: me.stats.totalPositions })}</div>
-          <div className="h" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15 }}>{t('posGame')}</div>
-          <button className="btn light" onClick={() => tab({ name: 'positions' })}>{t('play')}</button>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold)' }}>{t('guideCounts', { p: me.stats.totalPositions, k: me.stats.totalTutorials.kiss, h: me.stats.totalTutorials.hug })}</div>
+          <div className="h" style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.15 }}>{t('guides')}</div>
+          <button className="btn light" onClick={() => tab({ name: 'positions' })}>{t('guidesOpen')}</button>
         </div>
       </div>
 
@@ -128,8 +148,11 @@ export function Home() {
         <div className="h" style={{ fontSize: 16, fontWeight: 700 }}>{t('recent')}</div>
         <div className="grid2">
           {me.recent.slice(0, 3).map(r => (
-            <button key={r.id} onClick={() => go({ name: 'position', id: r.id })} style={{ height: 84, borderRadius: 18, background: '#3A2030', padding: 14, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', border: 0, textAlign: 'left' }}>
-              <div className="privBlur" style={{ position: 'absolute', right: r.image ? -6 : -14, top: r.image ? 2 : -4 }}><PosArt rot={r.rot} size={r.image ? 84 : 90} image={r.image} /></div>
+            <button key={r.id} onClick={() => go(cardRoute(r))} style={{ height: 84, borderRadius: 18, background: '#3A2030', padding: 14, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', border: 0, textAlign: 'left' }}>
+              {r.kind === 'position' || !r.image
+                ? <div className="privBlur" style={{ position: 'absolute', right: r.image ? -6 : -14, top: r.image ? 2 : -4 }}><PosArt rot={r.rot} size={r.image ? 84 : 90} image={r.image} /></div>
+                : <><img className="privBlur" src={r.image} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%' }} />
+                    <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, #130F1A22 20%, #130F1AE6)' }} /></>}
               <span className="privBlur" style={{ position: 'relative', fontWeight: 700, fontSize: 14 }}>{r.name}</span>
             </button>
           ))}
@@ -137,7 +160,7 @@ export function Home() {
             <button onClick={() => tab({ name: 'positions' })} style={{ height: 84, borderRadius: 18, background: '#3A2030', padding: 14, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', border: 0, textAlign: 'left' }}>
               <div style={{ position: 'absolute', right: -14, top: -4 }}><PosArt rot={30} size={90} /></div>
               <span className="pill" style={{ position: 'absolute', top: 10, left: 10, background: 'var(--text)', color: 'var(--ink)' }}>{t('newBadge')}</span>
-              <span style={{ position: 'relative', fontWeight: 700, fontSize: 14 }}>{t('posGame')}</span>
+              <span style={{ position: 'relative', fontWeight: 700, fontSize: 14 }}>{t('guides')}</span>
             </button>
           )}
           <button onClick={() => tab({ name: 'education' })} style={{ height: 84, borderRadius: 18, background: '#1E2C33', padding: 14, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', border: 0, textAlign: 'left' }}>

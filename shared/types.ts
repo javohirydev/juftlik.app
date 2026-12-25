@@ -7,12 +7,17 @@ export type Place = 'bedroom' | 'bath' | 'travel' | 'quiet';
 export type Mood = 'romantic' | 'playful' | 'rhythmic' | 'calm';
 export type Effort = 'low' | 'medium' | 'high';
 export type Section = 'men' | 'women' | 'both';
+// Qo'llanma turlari: poza (tirnab ochiladigan karta), o'pish va quchoqlash (darhol ko'rinadigan qo'llanma)
+export type Kind = 'position' | 'kiss' | 'hug';
+export type TutorialKind = Exclude<Kind, 'position'>;
+export const KINDS: Kind[] = ['position', 'kiss', 'hug'];
 export type PlanId = 'year' | 'month' | 'day';
 
 export interface PositionText { name: string; desc: string; steps: string[]; tip: string }
 export interface Position {
   id: number;
-  num: number;
+  kind: Kind;
+  num: number; // har bir tur ichida alohida raqamlanadi
   level: Level;
   place: Place;
   mood: Mood;
@@ -20,6 +25,7 @@ export interface Position {
   premium: boolean;
   active: boolean;
   rot: number;
+  duration?: number; // soniya, faqat o'pish va quchoqlash uchun
   image?: string;
   event?: string;
   tr: Partial<Record<Lang, PositionText>>;
@@ -132,20 +138,20 @@ export interface MeView {
   premiumUntil?: string;
   plan?: PlanId;
   streak: { current: number; best: number; total: number; week: boolean[]; todayIndex: number; together: number };
-  stats: { opened: number; done: number; fav: number; read: number; totalPositions: number };
-  recent: { id: number; name: string; rot: number; image?: string }[];
+  stats: { opened: number; done: number; fav: number; read: number; totalPositions: number; totalTutorials: Record<TutorialKind, number> }; // opened va totalPositions faqat pozalar
+  recent: { id: number; kind: Kind; name: string; rot: number; image?: string }[];
   settings: UserSettings;
   devMode: boolean;
 }
 
 export interface PositionCard {
-  id: number; num: number; level: Level; premium: boolean; event?: string;
+  id: number; kind: Kind; num: number; level: Level; mood: Mood; duration?: number; premium: boolean; event?: string;
   opened: boolean; done: boolean; fav: boolean; locked: boolean;
   name?: string; rot: number; image?: string;
 }
 
 export interface PositionFull extends PositionCard {
-  place: Place; mood: Mood; effort: Effort;
+  place: Place; effort: Effort;
   desc: string; steps: string[]; tip: string;
 }
 

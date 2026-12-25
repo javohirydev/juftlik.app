@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
 import type { Article, Broadcast, Position, Video } from '../../shared/types';
+import { KINDS } from '../../shared/types';
 import { issueToken, requireAdmin } from '../auth';
 import { broadcastMessage, refundStars } from '../bot';
 import { config } from '../config';
@@ -30,7 +31,7 @@ admin.get('/stats', (req, res) => {
   const premium = users.filter(u => u.premiumUntil && new Date(u.premiumUntil) > new Date());
   const byPlan = (pl: string) => premium.filter(u => u.plan === pl).length;
   const top = db.d.positions.map(p => ({
-    id: p.id, num: p.num, name: p.tr.uz?.name || p.tr.en?.name || '', level: p.level,
+    id: p.id, kind: p.kind, num: p.num, name: p.tr.uz?.name || p.tr.en?.name || '', level: p.level,
     opened: users.filter(u => u.opened.includes(p.id)).length, done: users.filter(u => u.done.includes(p.id)).length,
   })).sort((a, b) => b.opened - a.opened).slice(0, 5);
   res.json({
@@ -48,15 +49,17 @@ admin.get('/stats', (req, res) => {
   });
 });
 
-// ---------- Pozalar CRUD ----------
-admin.get('/positions', (_req, res) => res.json([...db.d.positions].sort((a, b) => a.num - b.num)));
+// ---------- Qo'llanma CRUD (pozalar, o'pish, quchoqlash) ----------
+admin.get('/positions', (_req, res) => res.json([...db.d.positions].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.num - b.num)));
 admin.post('/positions', (req, res) => {
   const b = req.body as Partial<Position>;
+  const kind = b.kind && KINDS.includes(b.kind) ? b.kind : 'position';
   const p: Position = {
-    id: db.nextId('position'), num: b.num ?? Math.max(0, ...db.d.positions.map(x => x.num)) + 1,
+    id: db.nextId('position'), kind, num: b.num ?? Math.max(0, ...db.d.positions.filter(x => x.kind === kind).map(x => x.num)) + 1,
     level: b.level || 'beginner', place: b.place || 'bedroom', mood: b.mood || 'romantic', effort: b.effort || 'low',
     premium: b.premium ?? false, active: b.active ?? false, rot: b.rot ?? Math.round(Math.random() * 180 - 90),
-    image: b.image, event: b.event, tr: b.tr || { uz: { name: 'Yangi poza', desc: '', steps: [], tip: '' } }, createdAt: new Date().toISOString(),
+    duration: b.duration ?? (kind === 'position' ? undefined : 10),
+    image: b.image, event: b.event, tr: b.tr || { uz: { name: kind === 'position' ? 'Yangi poza' : "Yangi qo'llanma", desc: '', steps: [], tip: '' } }, createdAt: new Date().toISOString(),
   };
   db.d.positions.push(p); save(); res.json(p);
 });
@@ -64,6 +67,7 @@ admin.put('/positions/:id', (req, res) => {
   const p = db.position(Number(req.params.id));
   if (!p) return res.status(404).json({ error: 'not found' });
   const { id: _i, createdAt: _c, ...rest } = req.body as Position;
+  if (rest.kind && !KINDS.includes(rest.kind)) return res.status(400).json({ error: 'kind' });
   Object.assign(p, rest); save(); res.json(p);
 });
 admin.delete('/positions/:id', (req, res) => {

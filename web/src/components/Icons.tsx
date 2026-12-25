@@ -33,6 +33,7 @@ export const IGlobe = (p: P) => <svg {...S(p)}><circle cx="12" cy="12" r="9" /><
 export const IHelp = (p: P) => <svg {...S(p)}><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" /></svg>;
 export const IShield = (p: P) => <svg {...S(p)}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>;
 export const ITrash = (p: P) => <svg {...S(p)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>;
+export const IBulb = (p: P) => <svg {...S(p)}><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5V16h8v-2.5A6 6 0 0012 3z" /></svg>;
 export const IEye = (p: P) => <svg {...S(p)}><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>;
 
 /** Brend olovi (Uchqun) */

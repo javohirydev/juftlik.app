@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Article, ArticleText, Broadcast, Effort, Lang, Level, Mood, Payment, Place, Position, PositionText, Section, Video, VideoCat, VideoText } from '../../../shared/types';
-import { LANGS } from '../../../shared/types';
+import type { Article, ArticleText, Broadcast, Effort, Kind, Lang, Level, Mood, Payment, Place, Position, PositionText, Section, Video, VideoCat, VideoText } from '../../../shared/types';
+import { KINDS, LANGS } from '../../../shared/types';
 import { PosArt } from '../components/Icons';
 
 // ---------- API ----------
@@ -14,6 +14,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 const LVL: Record<Level, string> = { beginner: "Boshlang'ich", intermediate: "O'rta", advanced: 'Tajribali', special: 'Maxsus (tadbir)' };
+const KIND: Record<Kind, string> = { position: 'Pozalar', kiss: "O'pish", hug: 'Quchoqlash' };
 const PLACE: Record<Place, string> = { bedroom: 'Yotoqxonada', bath: 'Hammomda', travel: 'Sayohatda', quiet: 'Sokin kecha' };
 const MOOD: Record<Mood, string> = { romantic: 'Romantik', playful: "O'yinqaroq", rhythmic: 'Ritmli', calm: 'Sokin' };
 const EFFORT: Record<Effort, string> = { low: 'Kam', medium: "O'rtacha", high: "Ko'p" };
@@ -65,9 +66,9 @@ function Dashboard() {
       <div className="box kpi"><small>Daromad (Stars)</small><b>{fmt(s.revenue)}</b><small>Jami: {fmt(s.revenueAll)}</small></div>
     </div>
     <div className="grid2" style={{ alignItems: 'start' }}>
-      <div className="box"><div style={{ padding: '16px 14px 4px', fontWeight: 800 }}>Eng ko'p ochilgan pozalar</div>
-        <table><thead><tr><th>Poza</th><th>Daraja</th><th>Ochildi</th><th>Bajarildi</th></tr></thead>
-          <tbody>{s.top.map((p: any) => <tr key={p.id}><td><b>{p.num}.</b> {p.name}</td><td>{LVL[p.level as Level]}</td><td>{p.opened}</td><td>{p.done}</td></tr>)}</tbody></table></div>
+      <div className="box"><div style={{ padding: '16px 14px 4px', fontWeight: 800 }}>Eng ko'p ochilgan kartalar</div>
+        <table><thead><tr><th>Karta</th><th>Turi</th><th>Ochildi</th><th>Bajarildi</th></tr></thead>
+          <tbody>{s.top.map((p: any) => <tr key={p.id}><td><b>{p.num}.</b> {p.name}</td><td>{KIND[p.kind as Kind]}</td><td>{p.opened}</td><td>{p.done}</td></tr>)}</tbody></table></div>
       <div className="box"><div style={{ padding: '16px 14px 4px', fontWeight: 800 }}>So'nggi to'lovlar</div>
         <table><thead><tr><th>Foydalanuvchi</th><th>Tarif</th><th>Stars</th><th>Holat</th></tr></thead>
           <tbody>{s.recentPayments.length === 0 && <tr><td colSpan={4} className="muted">Hozircha to'lov yo'q</td></tr>}
@@ -78,18 +79,19 @@ function Dashboard() {
 const PayBadge = ({ s, dev }: { s: Payment['status']; dev?: boolean }) =>
   <span className={'badge ' + (s === 'paid' ? 'ok' : s === 'refunded' ? 'bad' : 'warn')}>{s === 'paid' ? "To'landi" : s === 'refunded' ? 'Qaytarildi' : 'Kutilmoqda'}{dev ? ' · test' : ''}</span>;
 
-// ---------- Pozalar ----------
+// ---------- Qo'llanma (pozalar, o'pish, quchoqlash) ----------
 const emptyPT = (): PositionText => ({ name: '', desc: '', steps: [], tip: '' });
 
 function Positions({ toast }: { toast(s: string): void }) {
   const [list, setList] = useState<Position[]>([]);
+  const [kind, setKind] = useState<Kind>('position');
   const [filter, setFilter] = useState<Level | 'all'>('all');
   const [edit, setEdit] = useState<Position | null>(null);
   const [lang, setLang] = useState<Lang>('uz');
   const load = useCallback(() => call<Position[]>('GET', '/positions').then(setList), []);
   useEffect(() => { load(); }, [load]);
 
-  const create = async () => { const p = await call<Position>('POST', '/positions', {}); await load(); setEdit(p); setLang('uz'); };
+  const create = async () => { const p = await call<Position>('POST', '/positions', { kind }); await load(); setEdit(p); setLang('uz'); };
   const saveIt = async () => { if (!edit) return; await call('PUT', `/positions/${edit.id}`, edit); await load(); toast('Saqlandi'); };
   const remove = async () => { if (!edit || !confirm(`"${edit.tr.uz?.name}" o'chirilsinmi?`)) return; await call('DELETE', `/positions/${edit.id}`); setEdit(null); load(); };
   const tr = edit ? (edit.tr[lang] || emptyPT()) : emptyPT();
@@ -99,13 +101,14 @@ function Positions({ toast }: { toast(s: string): void }) {
     const dataUrl = await new Promise<string>(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result)); fr.readAsDataURL(f); });
     const { url } = await call<{ url: string }>('POST', '/upload', { dataUrl }); setEdit({ ...edit, image: url });
   };
-  const shown = list.filter(p => filter === 'all' || p.level === filter);
+  const shown = list.filter(p => p.kind === kind && (filter === 'all' || p.level === filter));
 
   return <>
-    <div className="head"><div><h1>Pozalar</h1><p>{list.length} ta poza · 3 tilda</p></div><button className="btn primary" onClick={create}>+ Yangi poza</button></div>
+    <div className="head"><div><h1>Qo'llanma</h1><p>{KINDS.map(k => `${KIND[k]}: ${list.filter(p => p.kind === k).length}`).join(' · ')} · 3 tilda</p></div><button className="btn primary" onClick={create}>+ {kind === 'position' ? 'Yangi poza' : "Yangi qo'llanma"}</button></div>
+    <div className="tabs darkOn">{KINDS.map(k => <button key={k} className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setFilter('all'); setEdit(null); }}>{KIND[k]}</button>)}</div>
     <div className="tabs darkOn">{(['all', 'beginner', 'intermediate', 'advanced', 'special'] as const).map(l => <button key={l} className={filter === l ? 'on' : ''} onClick={() => setFilter(l)}>{l === 'all' ? 'Hammasi' : LVL[l]}</button>)}</div>
     <div className="split">
-      <div className="box"><table><thead><tr><th>№</th><th>Poza</th><th>Daraja</th><th>Tarjimalar</th><th>Premium</th><th>Holat</th></tr></thead>
+      <div className="box"><table><thead><tr><th>№</th><th>Nomi</th><th>Daraja</th><th>Tarjimalar</th><th>Premium</th><th>Holat</th></tr></thead>
         <tbody>{shown.map(p => <tr key={p.id} className={'click' + (edit?.id === p.id ? ' sel' : '')} onClick={() => { setEdit(structuredClone(p)); }}>
           <td><b>{p.num}</b></td>
           <td><div className="row"><div className="art">{p.image ? <img src={p.image} alt="" width={48} /> : <PosArt rot={p.rot} size={48} />}</div>{p.tr.uz?.name || p.tr.en?.name}</div></td>
@@ -131,15 +134,16 @@ function Positions({ toast }: { toast(s: string): void }) {
         <div className="grid2">
           <label className="field"><span>№ (karta raqami)</span><input className="in" type="number" value={edit.num} onChange={e => setEdit({ ...edit, num: Number(e.target.value) })} /></label>
           <label className="field"><span>Daraja</span><select className="in" value={edit.level} onChange={e => setEdit({ ...edit, level: e.target.value as Level })}>{Object.entries(LVL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label className="field"><span>G'ildirak toifasi</span><select className="in" value={edit.place} onChange={e => setEdit({ ...edit, place: e.target.value as Place })}>{Object.entries(PLACE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          {edit.kind === 'position' ? <label className="field"><span>G'ildirak toifasi</span><select className="in" value={edit.place} onChange={e => setEdit({ ...edit, place: e.target.value as Place })}>{Object.entries(PLACE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+            : <label className="field"><span>Davomiyligi (soniya)</span><input className="in" type="number" min={1} value={edit.duration ?? ''} onChange={e => setEdit({ ...edit, duration: Number(e.target.value) || undefined })} /></label>}
           <label className="field"><span>Kayfiyat</span><select className="in" value={edit.mood} onChange={e => setEdit({ ...edit, mood: e.target.value as Mood })}>{Object.entries(MOOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label className="field"><span>Kuch</span><select className="in" value={edit.effort} onChange={e => setEdit({ ...edit, effort: e.target.value as Effort })}>{Object.entries(EFFORT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          {edit.kind === 'position' && <label className="field"><span>Kuch</span><select className="in" value={edit.effort} onChange={e => setEdit({ ...edit, effort: e.target.value as Effort })}>{Object.entries(EFFORT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
           {edit.level === 'special' && <label className="field"><span>Tadbir nomi</span><input className="in" value={edit.event || ''} onChange={e => setEdit({ ...edit, event: e.target.value })} /></label>}
         </div>
         <Sw label="Faqat Premium uchun" on={edit.premium} set={v => setEdit({ ...edit, premium: v })} />
         <Sw label="Ilovada ko'rinadi" on={edit.active} set={v => setEdit({ ...edit, active: v })} />
         <div className="row"><button className="btn primary" onClick={saveIt}>Saqlash</button><button className="btn" onClick={() => setEdit(null)}>Bekor qilish</button><span style={{ flex: 1 }} /><button className="btn danger" onClick={remove}>O'chirish</button></div>
-      </div> : <div className="box form muted">Tahrirlash uchun jadvaldan pozani tanlang.</div>}
+      </div> : <div className="box form muted">Tahrirlash uchun jadvaldan kartani tanlang.</div>}
     </div>
   </>;
 }
@@ -381,7 +385,7 @@ export function AdminApp() {
   const [msg, setMsg] = useState('');
   const toast = (s: string) => { setMsg(s); setTimeout(() => setMsg(''), 2600); };
   if (!authed) return <Login onOk={() => setAuthed(true)} />;
-  const NAV: [Page, string][] = [['dash', 'Boshqaruv paneli'], ['pos', 'Pozalar'], ['vid', 'Qisqa videolar'], ['art', 'Maqolalar'], ['users', 'Foydalanuvchilar va xabar'], ['pay', "To'lovlar"]];
+  const NAV: [Page, string][] = [['dash', 'Boshqaruv paneli'], ['pos', "Qo'llanma"], ['vid', 'Qisqa videolar'], ['art', 'Maqolalar'], ['users', 'Foydalanuvchilar va xabar'], ['pay', "To'lovlar"]];
   return <div className="layout">
     <aside className="side">
       <div className="logo">Juftlik.app<span>admin</span></div>

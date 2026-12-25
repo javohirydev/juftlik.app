@@ -2,6 +2,7 @@
 // Admin paneldan tahrirlanadi.
 import type { Article, Lang, Position, Section } from '../shared/types';
 import { POSITIONS } from './positions.data';
+import { TUTORIALS } from './tutorials.data';
 
 // ---------- Pozalar: 50 ta rasmli karta (server/positions.data.ts) ----------
 // Versiya oshsa, mavjud bazadagi eski namuna pozalar bir marta almashtiriladi (db.ts, migrate).
@@ -9,7 +10,17 @@ export const POSITIONS_VERSION = 2;
 
 export function seedPositions(): Position[] {
   const now = new Date().toISOString();
-  return POSITIONS.map((p, i) => ({ ...structuredClone(p), id: i + 1, createdAt: now }));
+  return POSITIONS.map((p, i) => ({ ...structuredClone(p), id: i + 1, kind: 'position', createdAt: now }));
+}
+
+// ---------- O'pish va quchoqlash qo'llanmalari (server/tutorials.data.ts) ----------
+// Mavjud bazaga bir marta qo'shiladi (db.ts, migrate).
+export const TUTORIALS_VERSION = 1;
+
+export function seedTutorials(firstId: number): Position[] {
+  const now = new Date().toISOString();
+  // place, effort va rot faqat pozalarda ishlatiladi
+  return TUTORIALS.map((x, i) => ({ ...structuredClone(x), id: firstId + i, place: 'quiet', effort: 'low', rot: 0, createdAt: now }));
 }
 
 interface A { section: Section; author: string; role: string; minutes: number; color: string; tr: Record<Lang, { title: string; sub: string; intro: string; sections: [string, string][] }> }

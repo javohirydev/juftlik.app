@@ -1,5 +1,5 @@
 // Framework'ga bog'liq bo'lmagan API mijoz: keyingi React Native ilovada ham ishlatiladi.
-import type { ArticleCard, ArticleFull, DailyView, MeView, PlanId, PlanView, PositionCard, PositionFull, VideoCat, VideoView } from '../../../shared/types';
+import type { ArticleCard, ArticleFull, DailyView, Kind, MeView, PlanId, PlanView, PositionCard, PositionFull, VideoCat, VideoView } from '../../../shared/types';
 
 export class ApiError extends Error { constructor(public status: number, public code: string) { super(code); } }
 
@@ -20,13 +20,14 @@ export function createApi(base: string, getToken: () => string | null) {
     me: () => req<MeView>('GET', '/me'),
     updateMe: (patch: Partial<Pick<MeView, 'lang' | 'years' | 'onboarded'>> & { settings?: Partial<MeView['settings']> }) => req<MeView>('PATCH', '/me', patch),
     deleteMe: () => req<{ ok: true }>('DELETE', '/me'),
-    positions: () => req<PositionCard[]>('GET', '/positions'),
+    positions: (kind: Kind = 'position') => req<PositionCard[]>('GET', `/positions?kind=${kind}`),
+    dailyTutorial: () => req<PositionCard | null>('GET', '/daily-tutorial'),
     position: (id: number) => req<PositionFull>('GET', `/positions/${id}`),
     openPosition: (id: number) => req<PositionFull>('POST', `/positions/${id}/open`),
     toggleDone: (id: number) => req<{ done: boolean; xp: number }>('POST', `/positions/${id}/done`),
     toggleFav: (id: number) => req<{ fav: boolean }>('POST', `/positions/${id}/fav`),
     resetPositions: () => req<MeView>('POST', '/positions/reset'),
-    wheel: (place?: string) => req<PositionFull>('POST', '/wheel', { place }),
+    wheel: (kind: Kind, place?: string) => req<PositionFull>('POST', '/wheel', { kind, place }),
     articles: (section?: string) => req<ArticleCard[]>('GET', `/articles${section ? `?section=${section}` : ''}`),
     article: (id: number) => req<ArticleFull>('GET', `/articles/${id}`),
     vote: (id: number, v: 1 | -1) => req<{ vote: number }>('POST', `/articles/${id}/vote`, { v }),

@@ -15,9 +15,9 @@ const PLAN_TITLE: Record<Lang, Record<PlanId, string>> = {
   en: { year: 'Juftlik Premium: 1 year', month: 'Juftlik Premium: 1 month', day: 'Juftlik Premium: 1 day' },
 };
 const PLAN_DESC: Record<Lang, string> = {
-  uz: "Barcha pozalar, to'liq ta'lim bo'limi va g'ildirakning barcha kayfiyatlari. Ikkovingiz uchun.",
-  ru: 'Все позиции, полный раздел обучения и все настроения колеса. Для вас двоих.',
-  en: 'All positions, the full education section and every wheel mood. For both of you.',
+  uz: "Barcha pozalar va qo'llanmalar, to'liq ta'lim bo'limi va g'ildirakning barcha kayfiyatlari. Ikkovingiz uchun.",
+  ru: 'Все позиции и руководства, полный раздел обучения и все настроения колеса. Для вас двоих.',
+  en: 'All positions and tutorials, the full education section and every wheel mood. For both of you.',
 };
 // /start: logotip rasmi + xush kelibsiz matni (hamma uchun o'zbekcha)
 const START_TEXT = "Juftlik ilovasiga xush kelibsiz!\n\nBu yerdagi bilimlar orqali juftingiz bilan yanada baxtli bo'lishingizga ishonamiz.";

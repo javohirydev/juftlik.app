@@ -11,9 +11,10 @@ import { Streak } from './screens/Streak';
 import { Partner } from './screens/Partner';
 import { Paywall } from './screens/Paywall';
 import { Profile } from './screens/Profile';
-import { Positions } from './screens/Positions';
+import { Guide } from './screens/Guide';
 import { Scratch } from './screens/Scratch';
 import { Position } from './screens/Position';
+import { Tutorial } from './screens/Tutorial';
 import { Wheel } from './screens/Wheel';
 import { Article, Education } from './screens/Education';
 import { Videos } from './screens/Videos';
@@ -26,16 +27,17 @@ function Router({ onDeleted }: { onDeleted(): void }) {
   let el: JSX.Element;
   switch (route.name) {
     case 'home': el = <Home />; break;
-    case 'positions': el = <Positions />; break;
+    case 'positions': el = <Guide kind={route.kind ?? 'position'} />; break;
     case 'education': el = <Education />; break;
     case 'videos': el = <Videos startId={route.id} />; break;
     case 'profile': el = <Profile onDeleted={onDeleted} />; break;
     case 'streak': el = <Streak />; break;
     case 'partner': el = <Partner />; break;
     case 'paywall': el = <Paywall />; break;
-    case 'wheel': el = <Wheel />; break;
+    case 'wheel': el = <Wheel initialKind={route.kind ?? 'position'} />; break;
     case 'scratch': el = <Scratch key={route.id} id={route.id} num={route.num} />; break;
     case 'position': el = <Position key={route.id} id={route.id} />; break;
+    case 'tutorial': el = <Tutorial key={route.id} id={route.id} />; break;
     case 'article': el = <Article key={route.id} id={route.id} />; break;
   }
   return <>{el}{tabs.includes(route.name) && <BottomNav />}</>;

@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { Level, PositionCard } from '../../../shared/types';
-import { ICheck, IHeart, ILock, IReset, IWheel, PosArt } from '../components/Icons';
-import { Spinner, TopBar } from '../components/ui';
+import { ICheck, IHeart, ILock, PosArt } from '../components/Icons';
+import { Spinner } from '../components/ui';
 import { useApp } from '../store';
-import { confirmDialog } from '../telegram';
 import { eventLabel } from '../i18n';
 
 type Tab = 'all' | 'done' | 'fav' | 'ev';
 const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 
-export function Positions() {
-  const { api, t, go, setMe, me } = useApp();
+/** Qo'llanma bo'limining "Pozalar" tabi: tirnab ochiladigan kartalar. Qayta boshlashda `version` oshadi va ro'yxat yangilanadi. */
+export function Positions({ version }: { version: number }) {
+  const { api, t, go, me } = useApp();
   const [list, setList] = useState<PositionCard[] | null>(null);
   const [tab, setTab] = useState<Tab>('all');
-  useEffect(() => { api.positions().then(setList).catch(() => setList([])); }, [api, me.lang, me.premium]);
+  useEffect(() => { api.positions().then(setList).catch(() => setList([])); }, [api, me.lang, me.premium, version]);
 
-  if (!list) return <div className="screen"><Spinner /></div>;
+  if (!list) return <Spinner />;
 
   const opened = list.filter(p => p.opened).length;
   const pct = list.length ? Math.round((opened / list.length) * 100) : 0;
@@ -29,12 +29,10 @@ export function Positions() {
       })
     : LEVELS.map(l => { const all = list.filter(p => p.level === l); return { key: l, name: t(`lvl_${l}` as any), all, items: all.filter(filter) }; }).filter(g => g.items.length);
 
-  const reset = async () => { if (await confirmDialog(t('restartConfirm'))) { setMe(await api.resetPositions()); setList(await api.positions()); } };
   const openCard = (p: PositionCard) => p.opened ? go({ name: 'position', id: p.id }) : go({ name: 'scratch', id: p.id, num: p.num });
 
   return (
-    <div className="screen">
-      <TopBar title={t('posGame')} right={<button className="iconBtn" aria-label={t('restart')} onClick={reset}><IReset size={20} /></button>} />
+    <>
       <div className="col" style={{ gap: 6 }}>
         <div className="progress"><div style={{ width: `${pct}%` }} /></div>
         <div className="row muted small" style={{ justifyContent: 'space-between' }}><span>{t('openedOfLong', { a: opened, b: list.length })}</span><span>{pct}%</span></div>
@@ -73,9 +71,6 @@ export function Positions() {
           </div>
         );
       })}
-      <button aria-label={t('wheelAria')} onClick={() => go({ name: 'wheel' })} style={{ position: 'fixed', right: 'max(20px, calc(50vw - 220px))', bottom: 'calc(100px + var(--safe-bottom))', width: 60, height: 60, borderRadius: '50%', background: 'var(--text)', border: 0, boxShadow: '0 6px 24px #0008', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 15 }}>
-        <IWheel size={30} color="#1A0F14" />
-      </button>
-    </div>
+    </>
   );
 }

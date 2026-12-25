@@ -9,7 +9,7 @@ const uz = {
   vidSound: 'Ovoz', vidPlayPause: 'Ijro / pauza', quizOpen: 'SAVOLGA JAVOB BERING', quizRight: "To'g'ri! +5 XP", quizRightAgain: "To'g'ri javob", quizWrong: 'Unchalik emas, yashil javobga qarang',
   vidLocked: 'Bu video Premium uchun', vidUnlock: 'Premiumni ochish', vidEmpty: "Bu bo'limda hozircha video yo'q", vidShareText: "Juftlik ilovasida shu videoni ko'ring:", vidSwipe: 'Keyingi video uchun tepaga suring',
   // Navigatsiya
-  navHome: 'Asosiy', navPositions: 'Pozalar', navEdu: "Ta'lim", navProfile: 'Profil', wheelAria: "Tasodifiy g'ildirak",
+  navHome: 'Asosiy', navPositions: "Qo'llanma", navEdu: "Ta'lim", navProfile: 'Profil', wheelAria: "Tasodifiy g'ildirak",
   // Onboarding
   chooseLang: 'Tilni tanlang', chooseLangSub: 'Выберите язык · Choose your language',
   helloTitle: 'Salom! Men Uchqunman', helloSub: "Er-xotinlar uchun yaqinlik, o'yinlar va sog'lom munosabatlar haqida bilimlar. Hammasi maxfiy.",
@@ -21,7 +21,8 @@ const uz = {
   levelN: '{n}-daraja', notConnected: 'Juft ulanmagan', connectedWith: 'Juft: {name}',
   streakAria: 'Olov seriyasi: {n} kun', notifications: 'Bildirishnomalar',
   connectBanner: "Juftingizni ulang va yangi o'yinlarni oching", connect: 'Ulash',
-  openedOf: '{a} / {b} OCHILDI', posGame: "Pozalar o'yini", play: "O'ynash",
+  guideCounts: "{p} POZA, {k} O'PISH, {h} QUCHOQ", guides: "Qo'llanmalar", guidesOpen: 'Ochish',
+  todayKiss: "Bugungi o'pish", todayHug: 'Bugungi quchoq', todayTry: "{d}, bugun sinab ko'ring",
   recent: "Yaqinda o'ynalgan", newBadge: 'Yangi', education: "Ta'lim",
   dailyTitle: 'Kunlik juft savoli', dailyLocked: 'Juft ulangach ochiladi', dailyPlaceholder: 'Javobingiz...', dailySend: 'Yuborish',
   dailyWaiting: 'Juftingiz javobini kutyapmiz. Ikkovingiz javob bergach ochiladi.', dailyYou: 'Siz', dailyPartner: 'Juftingiz',
@@ -41,7 +42,7 @@ const uz = {
   joinedToast: "Juftingiz bilan bog'landingiz!",
   // Paywall
   restore: 'Xaridni tiklash', oneSub: 'Bitta obuna ikkovingiz uchun',
-  pw1: 'Barcha {n}+ poza va yangilari har oy', pw2: "To'liq ta'lim bo'limi: erkak va ayol uchun", pw3: "G'ildirakda barcha kayfiyatlar", pw4: 'Reklamasiz, PIN-kod bilan himoya',
+  pw1: "Barcha {n}+ poza, {m} ta o'pish va quchoqlash qo'llanmasi, har oy yangilari", pw2: "To'liq ta'lim bo'limi: erkak va ayol uchun", pw3: "G'ildirakda barcha kayfiyatlar", pw4: 'Reklamasiz, PIN-kod bilan himoya',
   planYear: 'Yillik', planYearSub: 'Yiliga bir marta', planMonth: 'Oylik', planMonthSub: 'Har oy yangilanadi', planDay: '1 kunlik', planDaySub: "Bir kecha uchun sinab ko'ring",
   best: 'ENG FOYDALI', payStars: "Telegram Stars bilan to'lash", payNote: "Narxlar vaqtincha. Obunani istalgan vaqtda bekor qilish mumkin. Keyinroq Click va Payme qo'shiladi.",
   devPayConfirm: "DEV rejim: {n} Stars to'lovini sinov sifatida tasdiqlaysizmi?", paid: 'Premium faollashtirildi!', payFailed: "To'lov amalga oshmadi",
@@ -62,6 +63,10 @@ const uz = {
   openedOfLong: '{b} tadan {a} tasi ochildi', tabAll: 'Barchasi', tabDone: 'Bajarilgan', tabFav: 'Sevimli', tabEvent: 'Maxsus',
   lvl_beginner: "Boshlang'ich", lvl_intermediate: "O'rta", lvl_advanced: 'Tajribali', lvl_special: 'Maxsus',
   doneBadge: 'Bajarildi', empty: "Hozircha bu yerda hech narsa yo'q",
+  // O'pish va quchoqlash qo'llanmalari
+  kind_position: 'Pozalar', kind_kiss: "O'pish", kind_hug: 'Quchoqlash',
+  triedOf: "{b} tadan {a} tasini sinab ko'rdingiz", tried: "Sinab ko'rilgan", markTried: "Sinab ko'rdik", triedXp: "Zo'r! +20 XP",
+  seconds: '{n} soniya', easy: 'Oson',
   // Scratch
   cardN: '{n}-karta', scratch: 'TIRNANG', scratchHint: "Kartani barmog'ingiz bilan tirnang", scratchMore: 'Davom eting...', scratchOpen: "Ochildi! Bugun sinab ko'rasizmi?",
   markDone: 'Bajarildi deb belgilash', markedDone: 'Bajarilgan', details: 'Batafsil', premiumCard: 'Premium karta',
@@ -70,7 +75,7 @@ const uz = {
   mood_romantic: 'Romantik', mood_playful: "O'yinqaroq", mood_rhythmic: 'Ritmli', mood_calm: 'Sokin',
   effort_low: 'Kam kuch talab qiladi', effort_medium: "O'rtacha kuch", effort_high: "Ko'p kuch talab qiladi",
   // Wheel
-  wheelTitle: 'Tasodifiy poza', place_bedroom: 'Yotoqxonada', place_bath: 'Hammomda', place_travel: 'Sayohatda', place_quiet: 'Sokin kecha',
+  wheelTitle: 'Nimani tanlaymiz?', place_bedroom: 'Yotoqxonada', place_bath: 'Hammomda', place_travel: 'Sayohatda', place_quiet: 'Sokin kecha',
   spin: "G'ildirakni aylantirish", spinning: 'Aylanmoqda...', tryNow: "Hozir sinab ko'ramiz", spinAgain: 'Yana aylantirish',
   // Education
   eduSub: 'Mutaxassislar bilan tayyorlangan, ilmiy asosli maqolalar', sec_men: 'Erkaklar uchun', sec_women: 'Ayollar uchun', sec_both: 'Juftlik',
@@ -87,7 +92,7 @@ const ru: Dict = {
   vidAll: 'Все', vidMen: 'Мужчинам', vidWomen: 'Женщинам', vidLike: 'Нравится', vidSave: 'Сохранить', vidShare: 'Поделиться', vidNext: 'Дальше',
   vidSound: 'Звук', vidPlayPause: 'Пуск / пауза', quizOpen: 'ОТВЕТЬТЕ НА ВОПРОС', quizRight: 'Верно! +5 XP', quizRightAgain: 'Верный ответ', quizWrong: 'Не совсем, посмотрите на зелёный ответ',
   vidLocked: 'Это видео для Premium', vidUnlock: 'Открыть Premium', vidEmpty: 'В этом разделе пока нет видео', vidShareText: 'Посмотри это видео в приложении Juftlik:', vidSwipe: 'Смахните вверх для следующего видео',
-  navHome: 'Главная', navPositions: 'Позиции', navEdu: 'Обучение', navProfile: 'Профиль', wheelAria: 'Случайное колесо',
+  navHome: 'Главная', navPositions: 'Руководство', navEdu: 'Обучение', navProfile: 'Профиль', wheelAria: 'Случайное колесо',
   chooseLang: 'Выберите язык', chooseLangSub: 'Tilni tanlang · Choose your language',
   helloTitle: 'Привет! Я Учкун', helloSub: 'Близость, игры и знания о здоровых отношениях для супругов. Всё конфиденциально.',
   feat1: '{n}+ позиций', feat2: 'Обучение для мужчин и женщин', feat3: 'Защита PIN-кодом',
@@ -97,7 +102,8 @@ const ru: Dict = {
   levelN: 'Уровень {n}', notConnected: 'Пара не подключена', connectedWith: 'Пара: {name}',
   streakAria: 'Серия: {n} дн.', notifications: 'Уведомления',
   connectBanner: 'Подключите партнёра и откройте новые игры', connect: 'Подключить',
-  openedOf: 'ОТКРЫТО {a} / {b}', posGame: 'Игра позиций', play: 'Играть',
+  guideCounts: 'ПОЗИЦИИ: {p}, ПОЦЕЛУИ: {k}, ОБЪЯТИЯ: {h}', guides: 'Руководства', guidesOpen: 'Открыть',
+  todayKiss: 'Поцелуй дня', todayHug: 'Объятие дня', todayTry: '{d}, попробуйте сегодня',
   recent: 'Недавние', newBadge: 'Новое', education: 'Обучение',
   dailyTitle: 'Вопрос дня для пары', dailyLocked: 'Откроется после подключения пары', dailyPlaceholder: 'Ваш ответ...', dailySend: 'Отправить',
   dailyWaiting: 'Ждём ответ партнёра. Ответы откроются, когда ответите оба.', dailyYou: 'Вы', dailyPartner: 'Партнёр',
@@ -114,7 +120,7 @@ const ru: Dict = {
   connectedTitle: 'Вы подключены', connectedSub: 'Вместе с {name}', unlink: 'Отключить пару', unlinkConfirm: 'Отключить связь с партнёром?',
   joinedToast: 'Вы связаны с партнёром!',
   restore: 'Восстановить покупку', oneSub: 'Одна подписка на двоих',
-  pw1: 'Все {n}+ позиций и новые каждый месяц', pw2: 'Полный раздел обучения для мужчин и женщин', pw3: 'Все настроения на колесе', pw4: 'Без рекламы, защита PIN-кодом',
+  pw1: 'Все {n}+ позиций, {m} руководств по поцелуям и объятиям, новые каждый месяц', pw2: 'Полный раздел обучения для мужчин и женщин', pw3: 'Все настроения на колесе', pw4: 'Без рекламы, защита PIN-кодом',
   planYear: 'Годовая', planYearSub: 'Раз в год', planMonth: 'Месячная', planMonthSub: 'Продлевается каждый месяц', planDay: 'На 1 день', planDaySub: 'Попробуйте на один вечер',
   best: 'ВЫГОДНЕЕ ВСЕГО', payStars: 'Оплатить Telegram Stars', payNote: 'Цены временные. Подписку можно отменить в любое время. Позже добавим Click и Payme.',
   devPayConfirm: 'DEV-режим: подтвердить тестовую оплату {n} Stars?', paid: 'Premium активирован!', payFailed: 'Оплата не прошла',
@@ -132,12 +138,15 @@ const ru: Dict = {
   openedOfLong: 'Открыто {a} из {b}', tabAll: 'Все', tabDone: 'Выполнено', tabFav: 'Избранное', tabEvent: 'Особые',
   lvl_beginner: 'Начальный', lvl_intermediate: 'Средний', lvl_advanced: 'Опытный', lvl_special: 'Особые',
   doneBadge: 'Выполнено', empty: 'Здесь пока ничего нет',
+  kind_position: 'Позиции', kind_kiss: 'Поцелуи', kind_hug: 'Объятия',
+  triedOf: 'Вы попробовали {a} из {b}', tried: 'Попробовали', markTried: 'Мы попробовали', triedXp: 'Здорово! +20 XP',
+  seconds: '{n} сек', easy: 'Легко',
   cardN: 'Карта {n}', scratch: 'СОТРИТЕ', scratchHint: 'Сотрите карту пальцем', scratchMore: 'Продолжайте...', scratchOpen: 'Открыто! Попробуете сегодня?',
   markDone: 'Отметить выполненным', markedDone: 'Выполнено', details: 'Подробнее', premiumCard: 'Premium-карта',
   tipLabel: 'Совет:', doneXp: 'Выполнено! +20 XP', favAria: 'В избранное',
   mood_romantic: 'Романтично', mood_playful: 'Игриво', mood_rhythmic: 'Ритмично', mood_calm: 'Спокойно',
   effort_low: 'Мало усилий', effort_medium: 'Средние усилия', effort_high: 'Много усилий',
-  wheelTitle: 'Случайная позиция', place_bedroom: 'В спальне', place_bath: 'В ванной', place_travel: 'В поездке', place_quiet: 'Тихий вечер',
+  wheelTitle: 'Что выберем?', place_bedroom: 'В спальне', place_bath: 'В ванной', place_travel: 'В поездке', place_quiet: 'Тихий вечер',
   spin: 'Крутить колесо', spinning: 'Крутится...', tryNow: 'Попробуем сейчас', spinAgain: 'Крутить ещё',
   eduSub: 'Научно обоснованные статьи, подготовленные со специалистами', sec_men: 'Для мужчин', sec_women: 'Для женщин', sec_both: 'Для пары',
   recommended: 'Рекомендуем · {t}', disclaimer: 'Статья носит информационный характер. Диагноз и лечение назначает только врач.',
@@ -151,7 +160,7 @@ const en: Dict = {
   vidAll: 'All', vidMen: 'Men', vidWomen: 'Women', vidLike: 'Like', vidSave: 'Save', vidShare: 'Share', vidNext: 'Next',
   vidSound: 'Sound', vidPlayPause: 'Play / pause', quizOpen: 'ANSWER THE QUESTION', quizRight: 'Correct! +5 XP', quizRightAgain: 'Correct answer', quizWrong: 'Not quite, see the green answer',
   vidLocked: 'This video is for Premium', vidUnlock: 'Unlock Premium', vidEmpty: 'No videos here yet', vidShareText: 'Watch this video in the Juftlik app:', vidSwipe: 'Swipe up for the next video',
-  navHome: 'Home', navPositions: 'Positions', navEdu: 'Learn', navProfile: 'Profile', wheelAria: 'Random wheel',
+  navHome: 'Home', navPositions: 'Tutorial', navEdu: 'Learn', navProfile: 'Profile', wheelAria: 'Random wheel',
   chooseLang: 'Choose your language', chooseLangSub: 'Tilni tanlang · Выберите язык',
   helloTitle: "Hi! I'm Uchqun", helloSub: 'Closeness, games and healthy-relationship knowledge for married couples. Everything stays private.',
   feat1: '{n}+ positions', feat2: 'Learning for men and women', feat3: 'PIN code protection',
@@ -161,7 +170,8 @@ const en: Dict = {
   levelN: 'Level {n}', notConnected: 'Partner not connected', connectedWith: 'Partner: {name}',
   streakAria: 'Streak: {n} days', notifications: 'Notifications',
   connectBanner: 'Connect your partner to unlock new games', connect: 'Connect',
-  openedOf: '{a} / {b} UNLOCKED', posGame: 'Positions game', play: 'Play',
+  guideCounts: '{p} POSITIONS, {k} KISSES, {h} HUGS', guides: 'Tutorials', guidesOpen: 'Open',
+  todayKiss: "Today's kiss", todayHug: "Today's hug", todayTry: '{d}, try it today',
   recent: 'Recently played', newBadge: 'New', education: 'Learn',
   dailyTitle: 'Daily couple question', dailyLocked: 'Unlocks once your partner joins', dailyPlaceholder: 'Your answer...', dailySend: 'Send',
   dailyWaiting: 'Waiting for your partner. Answers open when you have both replied.', dailyYou: 'You', dailyPartner: 'Partner',
@@ -178,7 +188,7 @@ const en: Dict = {
   connectedTitle: "You're connected", connectedSub: 'Together with {name}', unlink: 'Disconnect', unlinkConfirm: 'Disconnect from your partner?',
   joinedToast: "You're now linked with your partner!",
   restore: 'Restore purchase', oneSub: 'One subscription for both of you',
-  pw1: 'All {n}+ positions, plus new ones monthly', pw2: 'Full learning section for men and women', pw3: 'Every mood on the wheel', pw4: 'No ads, PIN protection',
+  pw1: 'All {n}+ positions, {m} kiss and hug tutorials, plus new ones monthly', pw2: 'Full learning section for men and women', pw3: 'Every mood on the wheel', pw4: 'No ads, PIN protection',
   planYear: 'Yearly', planYearSub: 'Once a year', planMonth: 'Monthly', planMonthSub: 'Renews every month', planDay: '1 day', planDaySub: 'Try it for one night',
   best: 'BEST VALUE', payStars: 'Pay with Telegram Stars', payNote: 'Prices are temporary. Cancel any time. Click and Payme coming later.',
   devPayConfirm: 'DEV mode: confirm a test payment of {n} Stars?', paid: 'Premium activated!', payFailed: 'Payment failed',
@@ -196,12 +206,15 @@ const en: Dict = {
   openedOfLong: '{a} of {b} unlocked', tabAll: 'All', tabDone: 'Done', tabFav: 'Favourites', tabEvent: 'Special',
   lvl_beginner: 'Beginner', lvl_intermediate: 'Intermediate', lvl_advanced: 'Advanced', lvl_special: 'Special',
   doneBadge: 'Done', empty: 'Nothing here yet',
+  kind_position: 'Positions', kind_kiss: 'Kisses', kind_hug: 'Hugs',
+  triedOf: 'You have tried {a} of {b}', tried: 'Tried', markTried: 'We tried it', triedXp: 'Great! +20 XP',
+  seconds: '{n} sec', easy: 'Easy',
   cardN: 'Card {n}', scratch: 'SCRATCH', scratchHint: 'Scratch the card with your finger', scratchMore: 'Keep going...', scratchOpen: 'Unlocked! Try it tonight?',
   markDone: 'Mark as done', markedDone: 'Done', details: 'Details', premiumCard: 'Premium card',
   tipLabel: 'Tip:', doneXp: 'Done! +20 XP', favAria: 'Favourite',
   mood_romantic: 'Romantic', mood_playful: 'Playful', mood_rhythmic: 'Rhythmic', mood_calm: 'Calm',
   effort_low: 'Low effort', effort_medium: 'Medium effort', effort_high: 'High effort',
-  wheelTitle: 'Random position', place_bedroom: 'Bedroom', place_bath: 'Bathroom', place_travel: 'Travelling', place_quiet: 'Quiet night',
+  wheelTitle: 'What shall we pick?', place_bedroom: 'Bedroom', place_bath: 'Bathroom', place_travel: 'Travelling', place_quiet: 'Quiet night',
   spin: 'Spin the wheel', spinning: 'Spinning...', tryNow: "Let's try it now", spinAgain: 'Spin again',
   eduSub: 'Evidence-based articles prepared with specialists', sec_men: 'For men', sec_women: 'For women', sec_both: 'For couples',
   recommended: 'Recommended · {t}', disclaimer: 'This article is for information only. Diagnosis and treatment are for a doctor to decide.',
@@ -220,6 +233,8 @@ export function makeT(lang: Lang) {
   };
 }
 export type T = ReturnType<typeof makeT>;
+/** Qo'llanma davomiyligi: bir daqiqagacha soniyada, keyin daqiqada */
+export const durationLabel = (sec: number, t: T) => (sec < 60 ? t('seconds', { n: sec }) : t('minutes', { n: Math.round(sec / 60) }));
 export const LANG_NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English' };
 
 // Maxsus kun nomlari: pozadagi `event` maydoni o'zbekcha saqlanadi, boshqa tillarda shu yerdan olinadi.

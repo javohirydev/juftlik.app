@@ -56,8 +56,8 @@ export function Paywall() {
         <div className="muted">{t('oneSub')}</div>
       </div>
       <div className="col" style={{ gap: 10 }}>
-        {[t('pw1', { n: me.stats.totalPositions }), t('pw2'), t('pw3'), t('pw4')].map(f => (
-          <div key={f} className="row" style={{ gap: 10 }}><ICheck size={18} color="#FFC96B" sw={3} /><span style={{ fontSize: 14, fontWeight: 600 }}>{f}</span></div>
+        {[t('pw1', { n: me.stats.totalPositions, m: me.stats.totalTutorials.kiss + me.stats.totalTutorials.hug }), t('pw2'), t('pw3'), t('pw4')].map(f => (
+          <div key={f} className="row" style={{ gap: 10 }}><ICheck size={18} color="#FFC96B" sw={3} style={{ flex: 'none' }} /><span style={{ fontSize: 14, fontWeight: 600 }}>{f}</span></div>
         ))}
       </div>
       <div className="col" style={{ gap: 10 }}>

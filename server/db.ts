@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Article, Broadcast, Payment, Position, User, Video } from '../shared/types';
 import { config } from './config';
-import { POSITIONS_VERSION, seedArticles, seedPositions, seedVideos } from './seed';
+import { POSITIONS_VERSION, seedArticles, seedPositions, seedTutorials, seedVideos, TUTORIALS_VERSION } from './seed';
 
 export interface Data {
   users: User[];
@@ -14,7 +14,7 @@ export interface Data {
   payments: Payment[];
   broadcasts: Broadcast[];
   seq: { position: number; article: number; payment: number; broadcast: number; video: number };
-  meta?: { positionsV?: number };
+  meta?: { positionsV?: number; tutorialsV?: number };
 }
 
 const file = path.resolve(config.dataFile);
@@ -22,6 +22,7 @@ let data: Data;
 
 function fresh(): Data {
   const positions = seedPositions();
+  positions.push(...seedTutorials(positions.length + 1));
   const articles = seedArticles();
   const videos = seedVideos();
   return {
@@ -32,7 +33,7 @@ function fresh(): Data {
     payments: [],
     broadcasts: [],
     seq: { position: positions.length, article: articles.length, payment: 0, broadcast: 0, video: videos.length },
-    meta: { positionsV: POSITIONS_VERSION },
+    meta: { positionsV: POSITIONS_VERSION, tutorialsV: TUTORIALS_VERSION },
   };
 }
 
@@ -44,7 +45,7 @@ export function loadDb() {
     data = fresh();
     fs.mkdirSync(path.dirname(file), { recursive: true });
     writeNow();
-    console.log(`[db] yangi baza yaratildi: ${file} (${data.positions.length} poza, ${data.articles.length} maqola)`);
+    console.log(`[db] yangi baza yaratildi: ${file} (${data.positions.length} karta, ${data.articles.length} maqola)`);
   }
 }
 
@@ -56,6 +57,21 @@ function migrate() {
     u.likedVideos ??= []; u.savedVideos ??= []; u.quiz ??= {};
   }
   if ((data.meta.positionsV ?? 1) < POSITIONS_VERSION) replaceSamplePositions();
+  if ((data.meta.tutorialsV ?? 0) < TUTORIALS_VERSION) addTutorials();
+}
+
+// Eski kartalarga kind = 'position' yoziladi va 30 ta o'pish/quchoqlash qo'llanmasi yangi id bilan qo'shiladi.
+// Pozalar va foydalanuvchilar progressi o'zgarmaydi. Oldin bazaning nusxasi olinadi: <fayl>.v2.bak
+function addTutorials() {
+  if (fs.existsSync(file)) fs.copyFileSync(file, file + '.v2.bak');
+  for (const p of data.positions) p.kind ??= 'position';
+  const firstId = Math.max(data.seq.position, ...data.positions.map(p => p.id)) + 1;
+  const next = seedTutorials(firstId);
+  data.positions.push(...next);
+  data.seq.position = firstId + next.length - 1;
+  data.meta = { ...data.meta, tutorialsV: TUTORIALS_VERSION };
+  writeNow();
+  console.log(`[db] ${next.length} ta qo'llanma (o'pish, quchoqlash) qo'shildi (nusxa: ${path.basename(file)}.v2.bak)`);
 }
 
 // v1 -> v2: dastlabki 24 ta namuna poza (id 1..24, rasmsiz) o'rniga 50 ta rasmli karta.

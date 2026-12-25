@@ -82,6 +82,12 @@ web/src/screens    13 ta ekran
 web/src/i18n       uz / ru / en matnlar
 ```
 
+## Qo'llanma
+
+- Pastki menyudagi **Qo'llanma** bo'limida 3 tab bor: Pozalar (50 ta, tirnab ochiladi), O'pish (15 ta) va Quchoqlash (15 ta). O'pish va quchoqlashda har turdan 5 tasi bepul.
+- Hammasi bitta `positions` ro'yxatida, turi `kind` maydonida (`position` / `kiss` / `hug`). `GET /api/positions` kind'siz faqat pozalarni qaytaradi, `?kind=kiss` kabi filtr bor.
+- Boshlang'ich matnlar `server/tutorials.data.ts` da, rasmlar `web/public/tutorials/` da. Mavjud bazaga server birinchi ishga tushganda bir marta qo'shiladi, oldin nusxa olinadi (`<fayl>.v2.bak`).
+
 ## Qisqa videolar
 
 - Ilovada: pastki menyudagi **Video** bo'limi (Hammasi / Erkaklar / Ayollar). Har bir videoda like, saqlash, ulashish, keyingi va 3 variantli savol bor (to'g'ri javob +5 XP, har videoga bir marta).

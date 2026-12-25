@@ -1,6 +1,6 @@
 import { Router, type Request } from 'express';
-import type { ArticleCard, ArticleFull, DailyView, Lang, PlanId, Position, PositionCard, PositionFull, User, Video, VideoView } from '../../shared/types';
-import { LANGS } from '../../shared/types';
+import type { ArticleCard, ArticleFull, DailyView, Kind, Lang, PlanId, Position, PositionCard, PositionFull, User, Video, VideoView } from '../../shared/types';
+import { KINDS, LANGS } from '../../shared/types';
 import { issueToken, parseDevInitData, requireUser, verifyInitData } from '../auth';
 import { createStarsInvoice } from '../bot';
 import { config } from '../config';
@@ -65,18 +65,22 @@ app.patch('/me', (req, res) => {
 
 app.delete('/me', (req, res) => { deleteUser(uid(req)); res.json({ ok: true }); });
 
-// ---------- Pozalar ----------
+// ---------- Qo'llanma: pozalar, o'pish, quchoqlash ----------
+// Eski mijozlar kind yubormaydi, ular uchun faqat pozalar qaytadi.
+const kindOf = (v: unknown): Kind => (KINDS.includes(v as Kind) ? (v as Kind) : 'position');
+// Poza nomi va rasmi tirnab ochilgach ko'rinadi, o'pish va quchoqlash kartalari esa darhol (Premium bo'lsa ham).
 function card(p: Position, u: User, premium: boolean): PositionCard {
   const opened = u.opened.includes(p.id);
+  const visible = opened || p.kind !== 'position';
   return {
-    id: p.id, num: p.num, level: p.level, premium: p.premium, event: p.event,
+    id: p.id, kind: p.kind, num: p.num, level: p.level, mood: p.mood, duration: p.duration, premium: p.premium, event: p.event,
     opened, done: u.done.includes(p.id), fav: u.fav.includes(p.id), locked: p.premium && !premium,
-    name: opened ? pick(p.tr, u.lang)?.name : undefined, rot: p.rot, image: opened ? p.image : undefined,
+    name: visible ? pick(p.tr, u.lang)?.name : undefined, rot: p.rot, image: visible ? p.image : undefined,
   };
 }
 function full(p: Position, u: User, premium: boolean): PositionFull {
   const t = pick(p.tr, u.lang)!;
-  return { ...card(p, u, premium), name: t.name, image: p.image, place: p.place, mood: p.mood, effort: p.effort, desc: t.desc, steps: t.steps, tip: t.tip };
+  return { ...card(p, u, premium), name: t.name, image: p.image, place: p.place, effort: p.effort, desc: t.desc, steps: t.steps, tip: t.tip };
 }
 function openFor(u: User, p: Position) {
   if (!u.opened.includes(p.id)) u.opened.push(p.id);
@@ -85,8 +89,8 @@ function openFor(u: User, p: Position) {
 }
 
 app.get('/positions', (req, res) => {
-  const u = me(req)!; const prem = isPremium(u);
-  res.json(db.d.positions.filter(p => p.active).sort((a, b) => a.num - b.num).map(p => card(p, u, prem)));
+  const u = me(req)!; const prem = isPremium(u); const kind = kindOf(req.query.kind);
+  res.json(db.d.positions.filter(p => p.active && p.kind === kind).sort((a, b) => a.num - b.num).map(p => card(p, u, prem)));
 });
 
 app.get('/positions/:id', (req, res) => {
@@ -96,7 +100,7 @@ app.get('/positions/:id', (req, res) => {
   res.json(full(p, u, isPremium(u)));
 });
 
-// Kartani tirnab ochish
+// Kartani ochish: poza tirnalganda, qo'llanma sahifasi ochilganda
 app.post('/positions/:id/open', (req, res) => {
   const u = me(req)!; const p = db.position(Number(req.params.id));
   if (!p || !p.active) return res.status(404).json({ error: 'not found' });
@@ -124,16 +128,31 @@ app.post('/positions/:id/fav', (req, res) => {
 });
 
 app.post('/positions/reset', (req, res) => {
-  const u = me(req)!; u.opened = []; u.done = []; u.recent = []; save();
+  // Faqat pozalar qayta yopiladi, sinab ko'rilgan qo'llanmalar saqlanadi
+  const u = me(req)!; const keep = (ids: number[]) => ids.filter(id => db.position(id)?.kind !== 'position');
+  u.opened = keep(u.opened); u.done = keep(u.done); u.recent = keep(u.recent); save();
   res.json(meView(u));
 });
 
-// Tasodifiy g'ildirak: joy bo'yicha
+// Bugungi qo'llanma: kun almashib o'pish va quchoq, har doim bepul kartalardan. Hammaga (juftga ham) bir xil.
+app.get('/daily-tutorial', (req, res) => {
+  const u = me(req)!;
+  const day = Math.floor(new Date(dayKey(u.tzOffset)).getTime() / 86_400_000);
+  const free = (kind: Kind) => db.d.positions.filter(p => p.active && !p.premium && p.kind === kind).sort((a, b) => a.num - b.num);
+  const [kiss, hug] = [free('kiss'), free('hug')];
+  const first = day % 2 ? hug : kiss;
+  const pool = first.length ? first : day % 2 ? kiss : hug;
+  res.json(pool.length ? card(pool[Math.floor(day / 2) % pool.length], u, isPremium(u)) : null);
+});
+
+// Tasodifiy g'ildirak: turi bo'yicha, pozalarda joy bo'yicha ham
 app.post('/wheel', (req, res) => {
   const u = me(req)!; const prem = isPremium(u);
-  const place = req.body?.place as string | undefined;
-  let pool = db.d.positions.filter(p => p.active && (!p.premium || prem) && (!place || p.place === place));
-  if (!pool.length) pool = db.d.positions.filter(p => p.active && (!p.premium || prem));
+  const kind = kindOf(req.body?.kind);
+  const place = kind === 'position' ? req.body?.place as string | undefined : undefined;
+  const available = db.d.positions.filter(p => p.active && p.kind === kind && (!p.premium || prem));
+  let pool = available.filter(p => !place || p.place === place);
+  if (!pool.length) pool = available;
   if (!pool.length) return res.status(404).json({ error: 'empty' });
   const p = pool[Math.floor(Math.random() * pool.length)];
   openFor(u, p);

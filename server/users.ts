@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { Lang, MeView, User } from '../shared/types';
+import type { Kind, Lang, MeView, User } from '../shared/types';
 import { LANGS } from '../shared/types';
 import { config } from './config';
 import { db, save } from './db';
@@ -101,7 +101,8 @@ export function posName(id: number, lang: Lang) {
 export function meView(u: User): MeView {
   const p = u.partnerId ? db.user(u.partnerId) : undefined;
   const premium = isPremium(u);
-  const activePositions = db.d.positions.filter(x => x.active);
+  const activeOf = (kind: Kind) => db.d.positions.filter(x => x.active && x.kind === kind).length;
+  const openedPositions = u.opened.filter(id => db.position(id)?.kind === 'position').length;
   return {
     id: u.id, firstName: u.firstName, username: u.username, lang: u.lang, years: u.years, onboarded: u.onboarded,
     xp: u.xp, level: Math.floor(u.xp / XP_PER_LEVEL) + 1, levelProgress: (u.xp % XP_PER_LEVEL) / XP_PER_LEVEL,
@@ -109,8 +110,8 @@ export function meView(u: User): MeView {
     partner: p ? { id: p.id, firstName: p.firstName, username: p.username, since: u.partnerSince } : undefined,
     premium, premiumUntil: u.premiumUntil || p?.premiumUntil, plan: u.plan,
     streak: streakOf(u),
-    stats: { opened: u.opened.length, done: u.done.length, fav: u.fav.length, read: u.readArticles.length, totalPositions: activePositions.length },
-    recent: u.recent.slice(0, 4).filter(id => db.position(id)).map(id => ({ id, name: posName(id, u.lang), rot: db.position(id)!.rot, image: db.position(id)!.image })),
+    stats: { opened: openedPositions, done: u.done.length, fav: u.fav.length, read: u.readArticles.length, totalPositions: activeOf('position'), totalTutorials: { kiss: activeOf('kiss'), hug: activeOf('hug') } },
+    recent: u.recent.slice(0, 4).flatMap(id => { const x = db.position(id); return x ? [{ id, kind: x.kind, name: posName(id, u.lang), rot: x.rot, image: x.image }] : []; }),
     settings: u.settings, devMode: config.devMode,
   };
 }

@@ -1,20 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Lang, MeView } from '../../shared/types';
+import type { Kind, Lang, MeView } from '../../shared/types';
 import { makeT, type T } from './i18n';
 import { createApi, type Api } from './shared/api';
 import { haptic, tg } from './telegram';
 
 export type Route =
-  | { name: 'home' } | { name: 'positions' } | { name: 'education' } | { name: 'profile' } | { name: 'videos'; id?: number }
-  | { name: 'streak' } | { name: 'partner' } | { name: 'paywall' } | { name: 'wheel' }
-  | { name: 'scratch'; id: number; num: number } | { name: 'position'; id: number } | { name: 'article'; id: number };
+  | { name: 'home' } | { name: 'positions'; kind?: Kind } | { name: 'education' } | { name: 'profile' } | { name: 'videos'; id?: number }
+  | { name: 'streak' } | { name: 'partner' } | { name: 'paywall' } | { name: 'wheel'; kind?: Kind }
+  | { name: 'scratch'; id: number; num: number } | { name: 'position'; id: number } | { name: 'tutorial'; id: number } | { name: 'article'; id: number };
+
+/** Karta ochilganda qaysi sahifaga borish: poza yoki o'pish/quchoqlash qo'llanmasi */
+export const cardRoute = (c: { id: number; kind: Kind }): Route => ({ name: c.kind === 'position' ? 'position' : 'tutorial', id: c.id });
 
 const TABS = ['home', 'positions', 'videos', 'education', 'profile'];
 
 interface Ctx {
   me: MeView; setMe(m: MeView): void; refreshMe(): Promise<MeView>;
   lang: Lang; t: T; api: Api;
-  route: Route; stack: Route[]; go(r: Route): void; back(): void; tab(r: Route): void;
+  route: Route; stack: Route[]; go(r: Route): void; replace(r: Route): void; back(): void; tab(r: Route): void;
   toast(msg: string): void;
 }
 
@@ -34,6 +37,8 @@ export function AppProvider({ initialMe, initialRoute, children }: { initialMe: 
 
   const go = useCallback((r: Route) => { haptic.tap(); setStack(s => [...s, r]); window.scrollTo(0, 0); }, []);
   const back = useCallback(() => { setStack(s => (s.length > 1 ? s.slice(0, -1) : s)); window.scrollTo(0, 0); }, []);
+  // Joriy sahifani almashtirish (masalan ichki tab), orqaga qaytganda shu holat tiklanadi
+  const replace = useCallback((r: Route) => { haptic.sel(); setStack(s => [...s.slice(0, -1), r]); }, []);
   const tab = useCallback((r: Route) => { haptic.sel(); setStack([r]); window.scrollTo(0, 0); }, []);
   const refreshMe = useCallback(async () => { const m = await api.me(); setMe(m); return m; }, []);
   const timer = useRef<number>();
@@ -47,7 +52,7 @@ export function AppProvider({ initialMe, initialRoute, children }: { initialMe: 
   }, [stack, route, back]);
 
   return (
-    <AppCtx.Provider value={{ me, setMe, refreshMe, lang: me.lang, t, api, route, stack, go, back, tab, toast }}>
+    <AppCtx.Provider value={{ me, setMe, refreshMe, lang: me.lang, t, api, route, stack, go, replace, back, tab, toast }}>
       <div className={me.settings.privateMode ? 'private' : ''}>{children}</div>
       {toastMsg && <div className="toast" role="status">{toastMsg}</div>}
     </AppCtx.Provider>

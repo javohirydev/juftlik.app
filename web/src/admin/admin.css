@@ -16,6 +16,8 @@ button { cursor: pointer; }
 .head h1 { margin: 0; font-family: Unbounded; font-size: 24px; }
 .head p { margin: 4px 0 0; color: var(--a-muted); }
 .box { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 16px; }
+.box.scroll { overflow-x: auto; }
+.boxTitle { padding: 16px 14px 4px; font-weight: 800; }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
 .kpi { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 .kpi b { font-family: Unbounded; font-size: 26px; }
@@ -53,3 +55,5 @@ textarea.in { height: auto; min-height: 84px; padding: 10px 12px; resize: vertic
 .login .box { width: 360px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 .toastA { position: fixed; bottom: 24px; right: 24px; background: var(--a-dark); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; z-index: 10; }
 .art { width: 56px; height: 56px; border-radius: 12px; background: #F6F1F7; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+.split th, .split td { padding-left: 9px; padding-right: 9px; }
+.split .badge { padding: 3px 7px; }

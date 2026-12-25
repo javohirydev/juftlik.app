@@ -30,10 +30,18 @@ admin.get('/stats', (req, res) => {
   const today = (u: (typeof users)[number]) => u.activeDays.includes(dayKey(u.tzOffset));
   const premium = users.filter(u => u.premiumUntil && new Date(u.premiumUntil) > new Date());
   const byPlan = (pl: string) => premium.filter(u => u.plan === pl).length;
-  const top = db.d.positions.map(p => ({
-    id: p.id, kind: p.kind, num: p.num, name: p.tr.uz?.name || p.tr.en?.name || '', level: p.level,
+  const cards = db.d.positions.map(p => ({
+    id: p.id, kind: p.kind, num: p.num, name: p.tr.uz?.name || p.tr.en?.name || '', active: p.active, premium: p.premium,
     opened: users.filter(u => u.opened.includes(p.id)).length, done: users.filter(u => u.done.includes(p.id)).length,
-  })).sort((a, b) => b.opened - a.opened).slice(0, 5);
+    fav: users.filter(u => u.fav.includes(p.id)).length,
+  })).sort((a, b) => b.opened - a.opened || b.done - a.done);
+  const sum = (list: typeof cards, k: 'opened' | 'done' | 'fav') => list.reduce((s, c) => s + c[k], 0);
+  const kinds = KINDS.map(kind => {
+    const list = cards.filter(c => c.kind === kind);
+    const active = list.filter(c => c.active);
+    return { kind, active: active.length, free: active.filter(c => !c.premium).length, drafts: list.length - active.length, opened: sum(list, 'opened'), done: sum(list, 'done'), fav: sum(list, 'fav') };
+  });
+  const videos = db.d.videos.map(v => ({ id: v.id, cat: v.cat, title: v.tr.uz?.title || v.tr.en?.title || '', views: v.views, likes: v.likes, answers: users.filter(u => u.quiz[v.id] !== undefined).length }));
   res.json({
     users: users.length,
     newUsers: users.filter(u => new Date(u.createdAt).getTime() > since).length,
@@ -43,11 +51,19 @@ admin.get('/stats', (req, res) => {
     premiumYear: byPlan('year'), premiumMonth: byPlan('month'), premiumDay: byPlan('day'),
     revenue: paid.filter(p => new Date(p.createdAt).getTime() > since).reduce((s, p) => s + p.stars, 0),
     revenueAll: paid.reduce((s, p) => s + p.stars, 0),
-    top,
+    kinds, topCards: { all: cards.slice(0, 5), ...Object.fromEntries(KINDS.map(k => [k, cards.filter(c => c.kind === k).slice(0, 5)])) },
+    topVideos: videos.sort((a, b) => b.views - a.views).slice(0, 5),
     recentPayments: db.d.payments.slice(-8).reverse().map(p => ({ ...p, user: db.user(p.userId)?.username || db.user(p.userId)?.firstName || String(p.userId) })),
     botConnected: !!config.botToken, devMode: config.devMode,
   });
 });
+
+// Admin har doim to'liq yozuvni yuboradi, JSON esa bo'sh (undefined) maydonni tushirib qoldiradi:
+// kelmagan ixtiyoriy maydon tozalangan hisoblanadi
+function replaceWith<T extends object>(target: T, next: Partial<T>, optional: (keyof T)[]) {
+  Object.assign(target, next);
+  for (const k of optional) if (next[k] === undefined || next[k] === null) delete target[k];
+}
 
 // ---------- Qo'llanma CRUD (pozalar, o'pish, quchoqlash) ----------
 admin.get('/positions', (_req, res) => res.json([...db.d.positions].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.num - b.num)));
@@ -68,7 +84,7 @@ admin.put('/positions/:id', (req, res) => {
   if (!p) return res.status(404).json({ error: 'not found' });
   const { id: _i, createdAt: _c, ...rest } = req.body as Position;
   if (rest.kind && !KINDS.includes(rest.kind)) return res.status(400).json({ error: 'kind' });
-  Object.assign(p, rest); save(); res.json(p);
+  replaceWith(p, rest, ['image', 'event', 'duration', 'videoId']); save(); res.json(p);
 });
 admin.delete('/positions/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -126,11 +142,12 @@ admin.put('/videos/:id', (req, res) => {
   const v = db.video(Number(req.params.id));
   if (!v) return res.status(404).json({ error: 'not found' });
   const { id: _i, createdAt: _c, likes: _l, views: _v, ...rest } = req.body as Video;
-  Object.assign(v, rest); save(); res.json(v);
+  replaceWith(v, rest, ['src', 'poster']); save(); res.json(v);
 });
 admin.delete('/videos/:id', (req, res) => {
   const id = Number(req.params.id);
   db.d.videos = db.d.videos.filter(v => v.id !== id);
+  db.d.positions.forEach(p => { if (p.videoId === id) delete p.videoId; });
   db.d.users.forEach(u => { u.likedVideos = u.likedVideos.filter(x => x !== id); u.savedVideos = u.savedVideos.filter(x => x !== id); delete u.quiz[id]; });
   save(); res.json({ ok: true });
 });

@@ -87,10 +87,10 @@ function VideoRow() {
       </div>
       <div className="row" style={{ gap: 10, alignItems: 'stretch' }}>
         {list.map(v => (
-          <button key={v.id} onClick={() => tab({ name: 'videos', id: v.id })} style={{ flex: 1, minWidth: 0, height: 170, borderRadius: 16, background: `linear-gradient(180deg, ${v.color}, #1A1522)`, position: 'relative', overflow: 'hidden', padding: 10, display: 'flex', alignItems: 'flex-end', fontSize: 12, fontWeight: 700, lineHeight: 1.3, border: 0, textAlign: 'left' }}>
+          <button key={v.id} onClick={() => tab({ name: 'videos', id: v.id })} style={{ flex: 1, minWidth: 0, height: 170, borderRadius: 16, background: v.poster ? `linear-gradient(180deg, #130F1A22 40%, #130F1AE6), url(${v.poster}) center / cover` : `linear-gradient(180deg, ${v.color}, #1A1522)`, position: 'relative', overflow: 'hidden', padding: 10, display: 'flex', alignItems: 'flex-end', fontSize: 12, fontWeight: 700, lineHeight: 1.3, border: 0, textAlign: 'left' }}>
             <span style={{ position: 'absolute', top: '38%', left: '50%', transform: 'translate(-50%,-50%)', width: 36, height: 36, borderRadius: '50%', background: '#0006', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{v.locked ? <ILock size={16} color="#FFC96B" /> : <IPlay size={16} color="#fff" />}</span>
             {v.free && <span className="pill" style={{ position: 'absolute', top: 8, left: 8, background: 'var(--gold)', color: 'var(--ink)', fontSize: 10, padding: '2px 7px' }}>{t('freeBadge')}</span>}
-            <span style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{v.topic || v.title}</span>
+            <span style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{v.cat === 'kiss' || v.cat === 'hug' ? v.title : v.topic || v.title}</span>
           </button>
         ))}
       </div>

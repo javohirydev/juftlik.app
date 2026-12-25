@@ -26,6 +26,7 @@ export interface Position {
   active: boolean;
   rot: number;
   duration?: number; // soniya, faqat o'pish va quchoqlash uchun
+  videoId?: number; // shu qo'llanmaning qisqa videosi, 0 yoki bo'sh: yo'q
   image?: string;
   event?: string;
   tr: Partial<Record<Lang, PositionText>>;
@@ -48,7 +49,7 @@ export interface Article {
   createdAt: string;
 }
 
-export type VideoCat = 'men' | 'women' | 'both';
+export type VideoCat = 'men' | 'women' | 'both' | TutorialKind;
 export interface VideoText { title: string; topic: string; sub1: string; sub2: string; q: string; opts: [string, string, string]; ok: number }
 export interface Video {
   id: number;
@@ -152,7 +153,7 @@ export interface PositionCard {
 
 export interface PositionFull extends PositionCard {
   place: Place; effort: Effort;
-  desc: string; steps: string[]; tip: string;
+  desc: string; steps: string[]; tip: string; videoId?: number;
 }
 
 export interface ArticleCard { id: number; section: Section; title: string; sub: string; minutes: number; color: string; read: boolean }

@@ -22,9 +22,11 @@ let data: Data;
 
 function fresh(): Data {
   const positions = seedPositions();
-  positions.push(...seedTutorials(positions.length + 1));
   const articles = seedArticles();
   const videos = seedVideos();
+  const t = seedTutorials(positions.length + 1, videos.length + 1);
+  positions.push(...t.tutorials);
+  prependVideos(videos, t.videos);
   return {
     users: [],
     positions,
@@ -35,6 +37,12 @@ function fresh(): Data {
     seq: { position: positions.length, article: articles.length, payment: 0, broadcast: 0, video: videos.length },
     meta: { positionsV: POSITIONS_VERSION, tutorialsV: TUTORIALS_VERSION },
   };
+}
+
+// Yangi videolar ro'yxat boshiga qo'yiladi, eskilarining tartibi suriladi
+function prependVideos(list: Video[], added: Video[]) {
+  for (const v of list) v.order += added.length;
+  list.push(...added);
 }
 
 export function loadDb() {
@@ -60,18 +68,21 @@ function migrate() {
   if ((data.meta.tutorialsV ?? 0) < TUTORIALS_VERSION) addTutorials();
 }
 
-// Eski kartalarga kind = 'position' yoziladi va 30 ta o'pish/quchoqlash qo'llanmasi yangi id bilan qo'shiladi.
+// Eski kartalarga kind = 'position' yoziladi va o'pish/quchoqlash qo'llanmalari videolari bilan yangi id'da qo'shiladi.
 // Pozalar va foydalanuvchilar progressi o'zgarmaydi. Oldin bazaning nusxasi olinadi: <fayl>.v2.bak
 function addTutorials() {
   if (fs.existsSync(file)) fs.copyFileSync(file, file + '.v2.bak');
   for (const p of data.positions) p.kind ??= 'position';
   const firstId = Math.max(data.seq.position, ...data.positions.map(p => p.id)) + 1;
-  const next = seedTutorials(firstId);
-  data.positions.push(...next);
-  data.seq.position = firstId + next.length - 1;
+  const firstVideoId = Math.max(data.seq.video, ...data.videos.map(v => v.id)) + 1;
+  const { tutorials, videos } = seedTutorials(firstId, firstVideoId);
+  data.positions.push(...tutorials);
+  prependVideos(data.videos, videos);
+  data.seq.position = firstId + tutorials.length - 1;
+  data.seq.video = firstVideoId + videos.length - 1;
   data.meta = { ...data.meta, tutorialsV: TUTORIALS_VERSION };
   writeNow();
-  console.log(`[db] ${next.length} ta qo'llanma (o'pish, quchoqlash) qo'shildi (nusxa: ${path.basename(file)}.v2.bak)`);
+  console.log(`[db] ${tutorials.length} ta qo'llanma (o'pish, quchoqlash) va ${videos.length} ta video qo'shildi (nusxa: ${path.basename(file)}.v2.bak)`);
 }
 
 // v1 -> v2: dastlabki 24 ta namuna poza (id 1..24, rasmsiz) o'rniga 50 ta rasmli karta.

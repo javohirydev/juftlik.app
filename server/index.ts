@@ -27,7 +27,7 @@ server.use('/uploads', express.static(path.resolve(config.uploadsDir), staticOpt
 // Prod: tayyor frontendni shu serverdan berish (npm run build dan keyin)
 const dist = path.resolve('dist');
 if (fs.existsSync(dist)) {
-  for (const dir of ['positions', 'tutorials']) server.use('/' + dir, express.static(path.join(dist, dir), staticOpts('1d')));
+  for (const dir of ['positions', 'tutorials', 'videos']) server.use('/' + dir, express.static(path.join(dist, dir), staticOpts('1d')));
   server.use(express.static(dist, staticOpts(0)));
   server.get('/admin', (_req, res) => res.sendFile(path.join(dist, 'admin.html')));
   server.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));

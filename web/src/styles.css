@@ -104,6 +104,8 @@ textarea.input { height: 90px; padding: 12px 16px; resize: none; }
 .vTap { position: absolute; inset: 0; border: 0; background: transparent; padding: 0; touch-action: none; }
 .vPaused { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: 80px; height: 80px; border-radius: 50%; background: #0008; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .vTop { position: absolute; left: 16px; right: 16px; top: calc(14px + var(--safe-top) + var(--content-top)); display: flex; align-items: center; gap: 8px; }
+.vChips { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.vChips::-webkit-scrollbar { display: none; }
 .vChip { height: 32px; padding: 0 10px; border-radius: 99px; border: 0; font-weight: 700; font-size: 12px; background: #0006; color: var(--text); flex: none; }
 .vRound { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #0006; display: flex; align-items: center; justify-content: center; flex: none; }
 .vMeta { position: absolute; left: 16px; right: 16px; top: calc(60px + var(--safe-top) + var(--content-top)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }

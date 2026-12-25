@@ -80,7 +80,7 @@ function card(p: Position, u: User, premium: boolean): PositionCard {
 }
 function full(p: Position, u: User, premium: boolean): PositionFull {
   const t = pick(p.tr, u.lang)!;
-  return { ...card(p, u, premium), name: t.name, image: p.image, place: p.place, effort: p.effort, desc: t.desc, steps: t.steps, tip: t.tip };
+  return { ...card(p, u, premium), name: t.name, image: p.image, place: p.place, effort: p.effort, desc: t.desc, steps: t.steps, tip: t.tip, videoId: p.videoId && db.video(p.videoId)?.active ? p.videoId : undefined };
 }
 function openFor(u: User, p: Position) {
   if (!u.opened.includes(p.id)) u.opened.push(p.id);

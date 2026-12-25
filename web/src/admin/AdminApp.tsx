@@ -87,6 +87,8 @@ function Positions({ toast }: { toast(s: string): void }) {
   const [kind, setKind] = useState<Kind>('position');
   const [filter, setFilter] = useState<Level | 'all'>('all');
   const [edit, setEdit] = useState<Position | null>(null);
+  const [videos, setVideos] = useState<Video[]>([]);
+  useEffect(() => { call<Video[]>('GET', '/videos').then(setVideos); }, []);
   const [lang, setLang] = useState<Lang>('uz');
   const load = useCallback(() => call<Position[]>('GET', '/positions').then(setList), []);
   useEffect(() => { load(); }, [load]);
@@ -138,6 +140,7 @@ function Positions({ toast }: { toast(s: string): void }) {
             : <label className="field"><span>Davomiyligi (soniya)</span><input className="in" type="number" min={1} value={edit.duration ?? ''} onChange={e => setEdit({ ...edit, duration: Number(e.target.value) || undefined })} /></label>}
           <label className="field"><span>Kayfiyat</span><select className="in" value={edit.mood} onChange={e => setEdit({ ...edit, mood: e.target.value as Mood })}>{Object.entries(MOOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
           {edit.kind === 'position' && <label className="field"><span>Kuch</span><select className="in" value={edit.effort} onChange={e => setEdit({ ...edit, effort: e.target.value as Effort })}>{Object.entries(EFFORT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
+          {edit.kind !== 'position' && <label className="field"><span>Video</span><select className="in" value={edit.videoId || ''} onChange={e => setEdit({ ...edit, videoId: Number(e.target.value) })}><option value="">Yo'q</option>{videos.filter(v => v.cat === edit.kind).map(v => <option key={v.id} value={v.id}>{v.tr.uz?.title || v.tr.en?.title}</option>)}</select></label>}
           {edit.level === 'special' && <label className="field"><span>Tadbir nomi</span><input className="in" value={edit.event || ''} onChange={e => setEdit({ ...edit, event: e.target.value })} /></label>}
         </div>
         <Sw label="Faqat Premium uchun" on={edit.premium} set={v => setEdit({ ...edit, premium: v })} />
@@ -203,7 +206,7 @@ function Articles({ toast }: { toast(s: string): void }) {
 }
 
 // ---------- Qisqa videolar ----------
-const VCAT: Record<VideoCat, string> = { men: 'Erkaklar', women: 'Ayollar', both: 'Hammaga (juftlik)' };
+const VCAT: Record<VideoCat, string> = { men: 'Erkaklar', women: 'Ayollar', both: 'Hammaga (juftlik)', kiss: "O'pish", hug: 'Quchoqlash' };
 const VCOLORS = ['#3A2030', '#1E2C33', '#2B1F3D', '#3A2B1E', '#1F3328'];
 const emptyVT = (): VideoText => ({ title: '', topic: '', sub1: '', sub2: '', q: '', opts: ['', '', ''], ok: 0 });
 

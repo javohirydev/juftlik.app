@@ -21,6 +21,10 @@ export function Videos({ startId }: { startId?: number }) {
   const videoEl = useRef<HTMLVideoElement>(null);
   const swipe = useRef<{ y: number; t: number } | null>(null);
   const firstLoad = useRef(true);
+  const chips = useRef<HTMLDivElement>(null);
+
+  // Ro'yxat yangilanganda kategoriyalar qatori qayta chiziladi, tanlangani ko'rinib tursin
+  useEffect(() => { chips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [cat, list]);
 
   useEffect(() => {
     setList(null);
@@ -84,7 +88,7 @@ export function Videos({ startId }: { startId?: number }) {
     else if (Math.abs(dy) < 10 && !v?.locked) setPaused(p => !p);
   };
 
-  const cats: [VideoCat | 'all', string][] = [['all', t('vidAll')], ['men', t('vidMen')], ['women', t('vidWomen')]];
+  const cats: [VideoCat | 'all', string][] = [['all', t('vidAll')], ['men', t('vidMen')], ['women', t('vidWomen')], ['kiss', t('kind_kiss')], ['hug', t('kind_hug')]];
   const feedback = v?.answer === undefined ? '' : v.answer === v.ok ? (justGained ? t('quizRight') : t('quizRightAgain')) : t('quizWrong');
 
   return (
@@ -106,10 +110,11 @@ export function Videos({ startId }: { startId?: number }) {
         {/* Yuqori panel */}
         <div className="vTop">
           <div className="h" style={{ fontSize: 19, fontWeight: 700, marginRight: 2 }}>{t('navVideo')}</div>
-          {cats.map(([id, label]) => (
-            <button key={id} className="vChip" onClick={() => { haptic.sel(); setCat(id); }} style={cat === id ? { background: 'var(--text)', color: 'var(--ink)' } : undefined}>{label}</button>
-          ))}
-          <div style={{ flex: 1 }} />
+          <div className="vChips" ref={chips}>
+            {cats.map(([id, label]) => (
+              <button key={id} className="vChip" aria-pressed={cat === id} onClick={() => { haptic.sel(); setCat(id); }} style={cat === id ? { background: 'var(--text)', color: 'var(--ink)' } : undefined}>{label}</button>
+            ))}
+          </div>
           <button className="vRound" aria-label={t('vidSound')} aria-pressed={!muted} onClick={() => setMuted(m => !m)}><ISound muted={muted} /></button>
         </div>
 

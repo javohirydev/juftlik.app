@@ -86,11 +86,11 @@ web/src/i18n       uz / ru / en matnlar
 
 - Pastki menyudagi **Qo'llanma** bo'limida 3 tab bor: Pozalar (50 ta, tirnab ochiladi), O'pish (15 ta) va Quchoqlash (15 ta). O'pish va quchoqlashda har turdan 5 tasi bepul.
 - Hammasi bitta `positions` ro'yxatida, turi `kind` maydonida (`position` / `kiss` / `hug`). `GET /api/positions` kind'siz faqat pozalarni qaytaradi, `?kind=kiss` kabi filtr bor.
-- Boshlang'ich matnlar `server/tutorials.data.ts` da, rasmlar `web/public/tutorials/` da. Mavjud bazaga server birinchi ishga tushganda bir marta qo'shiladi, oldin nusxa olinadi (`<fayl>.v2.bak`).
+- Boshlang'ich matnlar `server/tutorials.data.ts` da, rasmlar `web/public/tutorials/` da. Videolar: `server/tutorialVideos.data.ts` va `web/public/videos/` (har turdan 2 ta, ovozi o'zbekcha). Mavjud bazaga server birinchi ishga tushganda bir marta qo'shiladi, oldin nusxa olinadi (`<fayl>.v2.bak`).
 
 ## Qisqa videolar
 
-- Ilovada: pastki menyudagi **Video** bo'limi (Hammasi / Erkaklar / Ayollar). Har bir videoda like, saqlash, ulashish, keyingi va 3 variantli savol bor (to'g'ri javob +5 XP, har videoga bir marta).
+- Ilovada: pastki menyudagi **Video** bo'limi (Hammasi / Erkaklar / Ayollar / O'pish / Quchoqlash). Har bir videoda like, saqlash, ulashish, keyingi va 3 variantli savol bor (to'g'ri javob +5 XP, har videoga bir marta).
 - Admin: `/admin` → **Qisqa videolar**. MP4 / WebM / MOV yuklang (300 MB gacha, vertikal 9:16, 15–60 soniya tavsiya), uch tilda sarlavha, mavzu, subtitr va savolni kiriting, to'g'ri javobni belgilang, Bepul/Premium tanlang.
 - Fayllar `data/uploads/` ga saqlanadi. Prod uchun ularni obyekt xotiraga (S3 / R2) ko'chirish tavsiya etiladi.
 - Namuna videolarda fayl yo'q: o'rnida Uchqun animatsiyasi ko'rinadi. Kontent faqat sog'liq va munosabatlar haqida, ochiq-sochiq tasvirsiz bo'lishi shart.

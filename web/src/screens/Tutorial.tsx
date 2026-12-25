@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PositionFull } from '../../../shared/types';
-import { IBack, IBulb, IHeart, PosArt } from '../components/Icons';
+import { IBack, IBulb, IHeart, IPlay, PosArt } from '../components/Icons';
 import { Spinner } from '../components/ui';
 import { durationLabel } from '../i18n';
 import { ApiError } from '../shared/api';
@@ -58,7 +58,10 @@ export function Tutorial({ id }: { id: number }) {
         <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--muted2)' }}><b style={{ color: 'var(--text)' }}>{t('tipLabel')}</b> {p.tip}</span>
       </div>}
       {justDone && <div role="status" style={{ textAlign: 'center', fontWeight: 700, color: 'var(--mint)' }}>{t('triedXp')}</div>}
-      <button className="btn coral" aria-pressed={p.done} onClick={done} style={p.done ? { background: 'var(--mint)' } : undefined}>{p.done ? t('tried') : t('markTried')}</button>
+      <div className="row" style={{ gap: 10 }}>
+        {p.videoId && <button className="btn" style={{ background: 'var(--card2)' }} onClick={() => go({ name: 'videos', id: p.videoId })}><IPlay size={18} />{t('navVideo')}</button>}
+        <button className="btn coral" aria-pressed={p.done} onClick={done} style={p.done ? { background: 'var(--mint)' } : undefined}>{p.done ? t('tried') : t('markTried')}</button>
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import type { Article, Lang, Position, Section } from '../shared/types';
 import { POSITIONS } from './positions.data';
 import { TUTORIALS } from './tutorials.data';
+import { TUTORIAL_VIDEOS } from './tutorialVideos.data';
 
 // ---------- Pozalar: 50 ta rasmli karta (server/positions.data.ts) ----------
 // Versiya oshsa, mavjud bazadagi eski namuna pozalar bir marta almashtiriladi (db.ts, migrate).
@@ -17,10 +18,18 @@ export function seedPositions(): Position[] {
 // Mavjud bazaga bir marta qo'shiladi (db.ts, migrate).
 export const TUTORIALS_VERSION = 1;
 
-export function seedTutorials(firstId: number): Position[] {
+export function seedTutorials(firstId: number, firstVideoId: number): { tutorials: Position[]; videos: Video[] } {
   const now = new Date().toISOString();
+  const videos = TUTORIAL_VIDEOS.map((v, i): Video => ({
+    id: firstVideoId + i, order: i + 1, cat: v.kind, ep: '', free: true, active: true, color: v.color,
+    src: `/videos/${v.file}.mp4`, poster: `/videos/${v.file}.jpg`, tr: structuredClone(v.tr), likes: 0, views: 0, createdAt: now,
+  }));
   // place, effort va rot faqat pozalarda ishlatiladi
-  return TUTORIALS.map((x, i) => ({ ...structuredClone(x), id: firstId + i, place: 'quiet', effort: 'low', rot: 0, createdAt: now }));
+  const tutorials = TUTORIALS.map((x, i): Position => {
+    const v = TUTORIAL_VIDEOS.findIndex(y => y.kind === x.kind && y.num === x.num);
+    return { ...structuredClone(x), id: firstId + i, place: 'quiet', effort: 'low', rot: 0, videoId: v < 0 ? undefined : videos[v].id, createdAt: now };
+  });
+  return { tutorials, videos };
 }
 
 interface A { section: Section; author: string; role: string; minutes: number; color: string; tr: Record<Lang, { title: string; sub: string; intro: string; sections: [string, string][] }> }

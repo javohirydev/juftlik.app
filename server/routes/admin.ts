@@ -166,6 +166,8 @@ admin.post('/upload-video', express.raw({ type: Object.keys(VIDEO_EXT), limit: '
 // ---------- Foydalanuvchilar ----------
 admin.get('/users', (req, res) => {
   const q = String(req.query.q || '').toLowerCase();
+  const kindOf = new Map(db.d.positions.map(p => [p.id, p.kind]));
+  const count = (ids: number[], kind: string) => ids.filter(id => kindOf.get(id) === kind).length;
   const list = db.d.users
     .filter(u => !q || [u.firstName, u.username, String(u.id)].some(s => s?.toLowerCase().includes(q)))
     .sort((a, b) => b.lastSeen.localeCompare(a.lastSeen))
@@ -174,7 +176,7 @@ admin.get('/users', (req, res) => {
       return {
         id: u.id, firstName: u.firstName, username: u.username, lang: u.lang, partner: p ? (p.username ? '@' + p.username : p.firstName) : null,
         premium: isPremium(u), premiumUntil: u.premiumUntil, plan: u.plan, streak: u.activeDays.length, lastSeen: u.lastSeen, blocked: u.blocked,
-        opened: u.opened.length, done: u.done.length, createdAt: u.createdAt,
+        opened: u.opened.length, done: u.done.length, kinds: KINDS.map(kind => ({ kind, opened: count(u.opened, kind), done: count(u.done, kind) })), createdAt: u.createdAt,
       };
     });
   res.json(list);

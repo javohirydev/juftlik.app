@@ -387,7 +387,8 @@ function Users({ toast }: { toast(s: string): void }) {
           <b className="h">{sel.firstName}</b>
           <div className="muted">Telegram ID: {sel.id} · {sel.lang.toUpperCase()} · ro'yxat: {date(sel.createdAt)}</div>
           <div className="grid2"><div><span className="muted">Tarif</span><div><b>{sel.premium ? (sel.premiumUntil ? `Premium (${date(sel.premiumUntil)} gacha)` : 'Premium (juft orqali)') : 'Bepul'}</b></div></div>
-            <div><span className="muted">Ochilgan / bajarilgan</span><div><b>{sel.opened} / {sel.done}</b></div></div></div>
+            <div><span className="muted">Ochilgan / bajarilgan</span><div><b>{sel.opened} / {sel.done}</b></div>
+              <div className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>{sel.kinds.map((k: any) => <div key={k.kind}>{KIND[k.kind as Kind]}: {k.opened} / {k.done}</div>)}</div></div></div>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <button className="btn primary" onClick={() => patch({ premiumDays: 30 }, 'Premium +30 kun')}>Premium berish (30 kun)</button>
             {sel.premium && <button className="btn" onClick={() => patch({ removePremium: true }, 'Premium olib tashlandi')}>Premiumni olish</button>}
